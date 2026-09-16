@@ -1,0 +1,548 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>资料工作台</title><style>
+    @font-face { font-family: "DingTalk JinBuTi"; src: url("../fonts/DingTalk-JinBuTi.ttf") format("truetype"); font-style: normal; font-weight: 100 900; font-display: swap; }
+
+    :root {
+      --bg: #000000;
+      --ink: #f5f5f7;
+      --ink-dim: rgba(245, 245, 247, 0.55);
+      --ink-faint: rgba(245, 245, 247, 0.28);
+      --ink-ghost: rgba(245, 245, 247, 0.12);
+      --line: rgba(245, 245, 247, 0.10);
+      --line-soft: rgba(245, 245, 247, 0.06);
+      --accent-1: #6e8cff;
+      --accent-2: #b18cff;
+      --accent-3: #ff8ec7;
+      --accent-warm: #ffb86e;
+      --gap-xs: clamp(8px, 0.8vw, 14px);
+      --gap-sm: clamp(12px, 1.2vw, 22px);
+      --gap-md: clamp(20px, 2vw, 36px);
+      --gap-lg: clamp(40px, 4vw, 80px);
+      --font-cn: "DingTalk JinBuTi", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      --font-en: "DingTalk JinBuTi", -apple-system, BlinkMacSystemFont, "SF Pro Display", sans-serif;
+      --ease-stage: cubic-bezier(0.22, 1, 0.36, 1);
+      --radius-card: 18px;
+      --radius-card-lg: 24px;
+      --radius-pill: 999px;
+      --shadow-card: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 60px rgba(110, 140, 255, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: var(--bg); }
+    body {
+      color: var(--ink); font-family: var(--font-cn); -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility;
+    }
+    .stage { position: fixed; inset: 0; display: grid; place-items: center; background: var(--bg); }
+    .deck {
+      position: relative; width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16)); overflow: hidden; isolation: isolate; background: var(--bg);
+    }
+    .deck::before, .deck::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
+    .deck::before {
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 60% 50% at 18% 20%, rgba(110, 140, 255, 0.10), transparent 60%),
+        radial-gradient(ellipse 55% 50% at 85% 85%, rgba(177, 140, 255, 0.08), transparent 60%);
+    }
+    .deck::after {
+      z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .04 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      mix-blend-mode: screen; opacity: 0.55;
+    }
+    .slide {
+      position: absolute; inset: 0; z-index: 1; display: flex; flex-direction: column;
+      justify-content: space-between; padding: 5.5% 7%; opacity: 0; visibility: hidden;
+      pointer-events: none; transition: opacity 600ms var(--ease-stage), visibility 600ms var(--ease-stage);
+    }
+    .slide.active { opacity: 1; visibility: visible; pointer-events: auto; }
+    .meta-row {
+      display: flex; align-items: center; justify-content: space-between; flex: 0 0 auto;
+      color: var(--ink-faint); font-family: var(--font-en); font-weight: 500;
+      font-size: clamp(10px, 0.85vw, 14px); line-height: 1; letter-spacing: 0.18em; text-transform: uppercase;
+    }
+    .meta-row .dot {
+      display: inline-block; width: 6px; height: 6px; margin: 0 0.7em; border-radius: 50%;
+      vertical-align: middle; background: var(--accent-1); box-shadow: 0 0 12px rgba(110, 140, 255, 0.6);
+    }
+    .meta-cn { font-family: var(--font-cn); font-weight: 300; letter-spacing: 0.25em; }
+    .footer-count { font-variant-numeric: tabular-nums; }
+    .content { position: relative; z-index: 1; flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+    .eyebrow {
+      color: var(--accent-1); font-family: var(--font-en); font-weight: 500;
+      font-size: clamp(11px, 0.9vw, 14px); line-height: 1; letter-spacing: 0.3em; text-transform: uppercase;
+    }
+    .eyebrow .cn { margin-left: 12px; color: var(--ink-dim); font-family: var(--font-cn); letter-spacing: 0.25em; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 14px; align-self: flex-start; padding: 8px 18px;
+      width: max-content; justify-self: start;
+      border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--ink-dim);
+      font-family: var(--font-en); font-weight: 500; font-size: clamp(11px, 0.95vw, 15px);
+      letter-spacing: 0.32em; text-transform: uppercase; backdrop-filter: blur(6px);
+      transition: transform 240ms var(--ease-stage), border-color 240ms var(--ease-stage), color 240ms var(--ease-stage);
+    }
+    .pill::before {
+      content: ""; width: 6px; height: 6px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-1), var(--accent-3));
+      box-shadow: 0 0 14px rgba(177, 140, 255, 0.8);
+    }
+    .gradient, .gradient-text {
+      background: linear-gradient(135deg, #ffffff 0%, #b18cff 55%, #6e8cff 100%);
+      white-space: nowrap; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .gradient-closing { background-image: linear-gradient(135deg, #ffffff 0%, #b18cff 38%, #6e8cff 70%, #ff8ec7 100%); }
+    .h-display { font-family: var(--font-en); font-weight: 200; font-size: clamp(80px, 11vw, 200px); line-height: 0.92; letter-spacing: -0.04em; }
+    .h-title { font-weight: 900; font-size: clamp(48px, 6.5vw, 120px); line-height: 1.03; letter-spacing: -0.025em; }
+    .h-section { font-weight: 900; font-size: clamp(40px, 5vw, 88px); line-height: 1.05; letter-spacing: -0.025em; }
+    .h-dramatic { max-width: 12ch; font-weight: 900; font-size: clamp(60px, 8.5vw, 168px); line-height: 0.96; letter-spacing: -0.035em; }
+    .h-sub { color: var(--ink-dim); font-weight: 300; font-size: clamp(16px, 1.4vw, 26px); line-height: 1.5; letter-spacing: 0.05em; }
+    .body { color: var(--ink-dim); font-weight: 300; font-size: clamp(13px, 1.05vw, 18px); line-height: 1.55; letter-spacing: 0.02em; }
+    .divider { width: 72px; height: 1px; background: linear-gradient(90deg, var(--accent-1), transparent); }
+    .page-number {
+      color: transparent; font-family: var(--font-en); font-weight: 200;
+      font-size: clamp(60px, 6.5vw, 120px); line-height: 0.85; letter-spacing: -0.04em;
+      background: linear-gradient(135deg, #ffffff 0%, #6e8cff 100%);
+      -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .cover-visual-layout {display:grid;grid-template-columns:1.35fr 1fr;gap:64px;align-items:center;justify-content:normal}
+    .cover-intro {display:flex;flex-direction:column;align-items:flex-start;gap:30px}
+    .cover-visual-layout .cover-title {font-size:clamp(48px,5.8vw,110px);line-height:1.15}
+    .cover-art {width:100%;height:350px;object-fit:contain;display:block}
+    .cover-stack { display: grid; gap: clamp(18px, 2vw, 34px); width: min(70%, 1050px); }
+    .cover-title { max-width: 10em; }
+    .cover-sub { max-width: 35em; }
+    .two-column { display: grid; grid-template-columns: 1fr 1.15fr; gap: clamp(42px, 6vw, 116px); align-items: center; }
+    .column-copy { display: grid; gap: clamp(16px, 1.7vw, 30px); }
+    .number-list { display: grid; gap: clamp(10px, 1vw, 18px); }
+    .number-item {
+      display: grid; grid-template-columns: 70px 1fr; align-items: center; gap: 20px;
+      padding: clamp(14px, 1.35vw, 24px) 0; border-bottom: 1px solid var(--line);
+    }
+    .number-item:first-child { border-top: 1px solid var(--line); }
+    .number { font-family: var(--font-en); font-weight: 300; font-size: clamp(28px, 2.5vw, 46px); line-height: 1; color: var(--ink); }
+    .item-title { font-weight: 700; font-size: clamp(15px, 1.35vw, 24px); letter-spacing: -0.01em; }
+    .item-note { margin-top: 5px; color: var(--ink-faint); font-size: clamp(11px, 0.82vw, 14px); font-weight: 300; }
+    .grid-head { display: grid; grid-template-columns: 1fr minmax(18em, 0.7fr) auto; align-items: end; gap: var(--gap-lg); margin-bottom: var(--gap-md); }
+    .grid-head .h-section { max-width: 9ch; }
+    .grid-head .body { max-width: 31em; text-align: right; }
+    .card-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: clamp(10px, 1.1vw, 20px); }
+    .card {
+      min-height: clamp(150px, 16vw, 250px); padding: clamp(18px, 1.8vw, 34px) clamp(15px, 1.3vw, 24px);
+      border: 1px solid var(--line); border-radius: var(--radius-card);
+      background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0));
+      display: flex; flex-direction: column; justify-content: space-between;
+      transition: transform 240ms var(--ease-stage), border-color 240ms var(--ease-stage), background 240ms var(--ease-stage);
+    }
+    .card.today {
+      border-color: rgba(110, 140, 255, 0.5);
+      background: linear-gradient(180deg, rgba(110,140,255,0.10), rgba(177,140,255,0.02));
+      box-shadow: 0 0 60px rgba(110,140,255,0.12), inset 0 1px 0 rgba(255,255,255,0.08);
+    }
+    .card-index { font-family: var(--font-en); color: var(--ink-faint); font-size: clamp(11px, 0.8vw, 14px); letter-spacing: 0.18em; }
+    .card-title { font-weight: 700; font-size: clamp(15px, 1.3vw, 23px); line-height: 1.25; }
+    .card-copy { margin-top: 10px; color: var(--ink-dim); font-weight: 300; font-size: clamp(11px, 0.82vw, 14px); line-height: 1.5; }
+    .flow-head { display: grid; grid-template-columns: 1fr 0.8fr; align-items: end; gap: 60px; margin-bottom: clamp(34px, 4vw, 70px); }
+    .flow-head .body { max-width: 32em; justify-self: end; }
+    .flow { display: flex; align-items: start; justify-content: space-between; gap: 10px; }
+    .flow-node { flex: 0 1 150px; display: grid; justify-items: center; gap: 14px; text-align: center; }
+    .ring {
+      width: clamp(54px, 5vw, 84px); height: clamp(54px, 5vw, 84px); border: 1px solid var(--line);
+      border-radius: 50%; display: grid; place-items: center; background: rgba(110,140,255,0.06);
+      box-shadow: inset 0 0 20px rgba(110,140,255,0.05); color: var(--accent-1);
+      font-family: var(--font-en); font-weight: 500;
+    }
+    .flow-label { font-weight: 500; font-size: clamp(12px, 1vw, 17px); }
+    .flow-note { color: var(--ink-faint); font-size: clamp(10px, 0.72vw, 12px); line-height: 1.45; }
+    .arrow { flex: 1 1 80px; height: 84px; min-width: 36px; }
+    .arrow path { fill: none; stroke: rgba(245,245,247,0.22); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+    .flow-summary { margin-top: clamp(26px, 3vw, 48px); padding-top: 20px; border-top: 1px solid var(--line); color: var(--ink-dim); text-align: center; }
+    .table-head { display: flex; align-items: end; justify-content: space-between; gap: 50px; margin-bottom: clamp(22px, 2.5vw, 42px); }
+    .table-head .body { max-width: 28em; text-align: right; }
+    .table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .table th {
+      padding: 0 18px 14px 0; border-bottom: 1px solid var(--line); color: var(--ink-faint);
+      font-family: var(--font-en); font-weight: 500; font-size: clamp(10px, 0.75vw, 13px);
+      letter-spacing: 0.18em; text-align: left; text-transform: uppercase;
+    }
+    .table td {
+      padding: clamp(14px, 1.35vw, 23px) 18px clamp(14px, 1.35vw, 23px) 0;
+      border-bottom: 1px solid var(--line-soft); color: var(--ink-dim); font-weight: 300;
+      font-size: clamp(12px, 0.95vw, 16px); vertical-align: top;
+    }
+    .table td:first-child { width: 28%; color: var(--ink); font-weight: 700; }
+    .table td:last-child, .table th:last-child { padding-right: 0; }
+    .tag { color: var(--accent-1); font-family: var(--font-en); font-size: 0.82em; letter-spacing: 0.14em; text-transform: uppercase; }
+    .dramatic-wrap { display: grid; grid-template-columns: 1.25fr 0.75fr; align-items: end; gap: clamp(46px, 6vw, 110px); }
+    .dramatic-copy { display: grid; gap: clamp(18px, 2vw, 34px); }
+    .comparison { align-self: end; min-height: clamp(220px, 24vw, 360px); display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: var(--radius-card); overflow: hidden; }
+    .compare-cell { display: flex; flex-direction: column; justify-content: end; gap: var(--gap-sm); padding: var(--gap-md); background: linear-gradient(180deg, rgba(255,255,255,0.02), transparent); }
+    .compare-cell + .compare-cell { border-left: 1px solid var(--line); background: linear-gradient(180deg, rgba(110,140,255,0.10), rgba(177,140,255,0.02)); }
+    .compare-label { color: var(--ink-faint); font-family: var(--font-en); font-weight: 500; font-size: clamp(10px, 0.75vw, 13px); letter-spacing: 0.18em; text-transform: uppercase; }
+    .compare-copy { font-weight: 700; font-size: clamp(16px, 1.3vw, 23px); line-height: 1.3; }
+    .closing-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 400px); align-items: center; gap: var(--gap-lg); }
+    .closing-wrap { display: grid; align-content: center; gap: var(--gap-md); }
+    .closing-title { max-width: 11ch; }
+    .closing-message { display: grid; gap: var(--gap-md); }
+    .cta-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .cta {
+      display: inline-flex; align-items: center; width: max-content; padding: 12px 18px; border: 1px solid var(--line); border-radius: var(--radius-pill);
+      color: var(--ink-dim); font-family: var(--font-en); font-size: clamp(10px, 0.78vw, 13px);
+      font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase;
+      transition: transform 240ms var(--ease-stage), border-color 240ms var(--ease-stage), color 240ms var(--ease-stage);
+    }
+    .visual {
+      position: relative; width: clamp(220px, 26vw, 400px); aspect-ratio: 3 / 5; justify-self: end; overflow: hidden;
+      border: 1px solid var(--line); border-radius: var(--radius-card-lg); background: #0a0a0c;
+      box-shadow: var(--shadow-card);
+    }
+    .visual img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .visual::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, transparent 55%, rgba(0,0,0,0.35) 100%); }
+    .visual-badge {
+      position: absolute; z-index: 1; top: 18px; right: 18px; padding: 8px 12px;
+      border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--ink-dim);
+      font-family: var(--font-en); font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase;
+    }
+    @media (hover: hover) {
+      .pill:hover, .cta:hover { transform: translateY(-2px); border-color: rgba(110,140,255,0.42); color: var(--ink); }
+      .card:hover { transform: translateY(-3px); border-color: rgba(245,245,247,0.20); }
+      .card.today:hover { border-color: rgba(110,140,255,0.72); }
+    }
+    .item { opacity: 0; transform: translateY(24px); }
+    .item-scale { opacity: 0; transform: scale(0.9); }
+    .item-line { opacity: 0; width: 0; }
+    .slide.active .item { animation: fadeUp 900ms var(--ease-stage) forwards; }
+    .slide.active .item-scale { animation: scaleIn 1100ms var(--ease-stage) forwards; }
+    .slide.active .item-line { animation: expandLine 1150ms var(--ease-stage) forwards; }
+    .slide.active .d1 { animation-delay: 100ms; }
+    .slide.active .d2 { animation-delay: 190ms; }
+    .slide.active .d3 { animation-delay: 280ms; }
+    .slide.active .d4 { animation-delay: 370ms; }
+    .slide.active .d5 { animation-delay: 460ms; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes scaleIn { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+    @keyframes expandLine { from { width: 0; opacity: 0; } to { width: 72px; opacity: 1; } }
+    @media (max-aspect-ratio: 1/1) {
+      .meta-row { font-size: 8px; }
+      .two-column, .dramatic-wrap, .closing-layout { gap: 28px; }
+      .card { min-height: 118px; padding: 14px 12px; }
+      .flow-node { gap: 8px; }
+      .arrow { height: 54px; }
+      .table td { padding-top: 10px; padding-bottom: 10px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+      .item, .item-scale, .item-line { opacity: 1; transform: none; }
+      .item-line { width: 72px; }
+    }
+    @media print {
+      html, body { overflow: visible; }
+      .stage { position: static; display: block; }
+      .deck { width: 297mm; height: auto; overflow: visible; }
+      .deck::before, .deck::after { display: none; }
+      .slide { position: relative; width: 297mm; height: 167.0625mm; opacity: 1; visibility: visible; pointer-events: auto; page-break-after: always; }
+      .item, .item-scale, .item-line { opacity: 1; transform: none; animation: none !important; }
+      .item-line { width: 72px; }
+    }
+  /* Shared geometry in a fixed 1280 x 720 coordinate system. Inlined at build. */
+body[data-style] { --e-muted:#b7b7c2; --e-accent:#b18cff; --e-rule:#414149; --e-panel:#141416; --e-radius:24px; }
+body[data-style="daybreak-launch"] { --e-muted:#6e584b; --e-accent:#a83f24; --e-rule:#d8c1ae; --e-panel:#f3e8dc; --e-radius:8px; }
+body[data-style="silver-keynote"] { --e-muted:#606068; --e-accent:#0071e3; --e-rule:#c7c7ce; --e-panel:#eeeef1; --e-radius:18px; font-family:var(--font); }
+#media-viewport { position:fixed; inset:0; display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); place-items:center; }
+#media-viewport > #deck, #media-viewport > #stage { width:1280px; height:720px; flex:none; transform-origin:center; position:relative; }
+.e-slide { padding:0; display:block; }
+.e-slide .e-content, .e-slide .pad { position:absolute; inset:88px 90px 88px; padding:0; display:flex; flex-direction:column; justify-content:flex-start; align-items:stretch; text-align:left; gap:20px; }
+.e-slide .meta-row { position:absolute; left:90px; right:90px; width:auto; font-size:12px; }
+.e-slide header.meta-row { top:34px; }.e-slide footer.meta-row { bottom:36px; }
+.e-slide .slide-label { top:35px; left:90px; font-size:14px; }
+.e-slide h1, .e-slide h2 { font-size:44px; line-height:1.18; font-weight:900; letter-spacing:-.025em; margin:0; color:inherit; }
+body[data-style="daybreak-launch"] .e-slide h1,body[data-style="daybreak-launch"] .e-slide h2 { font-size:48px; font-weight:800; letter-spacing:0; }
+body[data-style="silver-keynote"] .e-slide h1,body[data-style="silver-keynote"] .e-slide h2 { font-family:var(--display); font-weight:700; letter-spacing:.02em; }
+.e-slide p, .e-slide figure, .e-slide blockquote { margin:0; }
+.e-kicker { font-size:14px; letter-spacing:.18em; color:var(--e-muted); margin-bottom:9px; }
+.e-lead { font-size:21px; line-height:1.65; max-width:35em; color:var(--e-muted); }
+.e-body { display:flex; flex:1; min-height:0; flex-direction:column; gap:18px; }
+.e-split { display:grid; grid-template-columns:1.5fr 1fr; align-items:center; gap:40px; height:100%; min-height:0; }
+.e-split.hero { grid-template-columns:1fr 1.5fr; }
+.e-split.portrait { grid-template-columns:.85fr 1.5fr; }
+.e-copy { display:flex; flex-direction:column; gap:22px; }
+.e-copy h3 { font-size:30px; line-height:1.3; margin:0; }
+.e-copy p { font-size:21px; line-height:1.65; }
+.e-copy .e-number { font-size:76px; line-height:1; font-family:var(--font-en, var(--display)); font-weight:200; color:var(--e-accent); }
+.e-figure { display:flex; flex-direction:column; gap:10px; min-width:0; min-height:0; }
+.e-image { width:100%; min-height:0; display:block; object-fit:contain; border-radius:var(--e-radius); background:var(--e-panel); }
+.e-image[data-fit="cover"] { object-fit:cover; }
+.e-figure figcaption { font-size:16px; line-height:1.5; color:var(--e-muted); }
+.e-figure.e-caption-centered figcaption { text-align:center; }
+.e-crop-figure { width:560px; max-width:100%; }
+.e-hero .e-image { height:310px; }.e-split .e-image { max-height:350px; }
+.e-figure.portrait-photo .e-image { height:362px; width:100%; object-position:center 30%; }
+.e-body > .e-source { margin-top:auto; }
+.e-source { font-size:16px; line-height:1.55; color:var(--e-muted); border-top:1px solid var(--e-rule); padding-top:10px; flex:none; }
+.e-slide a { color:var(--e-accent); text-decoration:underline; text-underline-offset:4px; }
+.e-gallery { display:grid; gap:24px; align-items:start; flex:1; min-height:0; }
+.e-gallery[data-gallery="dual"], .e-gallery[data-gallery="before-after"] { grid-template-columns:repeat(2,1fr); }
+.e-gallery[data-gallery="sequence"] { grid-template-columns:repeat(3,1fr); }
+.e-gallery[data-gallery="series-4"] { grid-template-columns:repeat(4,1fr); }
+.e-gallery[data-gallery="series-5"] { grid-template-columns:repeat(5,1fr); }
+.e-gallery .e-image { height:310px; }.e-gallery[data-gallery="sequence"] .e-image { height:255px; }
+.e-gallery[data-gallery="series-4"] .e-image { height:315px; }.e-gallery[data-gallery="series-5"] .e-image { height:280px; }
+.e-gallery[data-gallery="sequence"] .e-image { width:auto; height:270px; max-width:100%; margin-inline:auto; }
+.e-gallery[data-gallery="before-after"] { width:800px; max-width:100%; align-self:center; }
+.e-gallery[data-gallery="before-after"] .e-image { width:auto; height:310px; max-width:100%; margin-inline:auto; }
+.e-fig-label { display:block; font-size:19px; line-height:1.4; color:var(--ink); margin-bottom:6px; }
+.e-fig-label b { font-weight:400; margin-right:12px; color:var(--e-accent); }
+.e-gallery[data-gallery="mosaic"] { grid-template-columns:2fr 1fr; grid-template-rows:1fr 1fr; gap:16px 24px; }
+.e-gallery[data-gallery="mosaic"] .e-figure:first-child { grid-row:1 / 3; }
+.e-gallery[data-gallery="mosaic"] .e-image { height:126px; }
+.e-gallery[data-gallery="mosaic"] .e-figure:first-child .e-image { height:310px; }
+body[data-style="daybreak-launch"] .e-gallery[data-gallery="sequence"] { padding-top:38px; }
+body[data-style="daybreak-launch"] .e-gallery[data-gallery="sequence"] .e-figure:nth-child(2) { transform:translateY(-19px); }
+body[data-style="daybreak-launch"] .e-gallery[data-gallery="sequence"] .e-figure:nth-child(3) { transform:translateY(-38px); }
+body[data-style="daybreak-launch"] .e-gallery[data-gallery="series-4"] .e-image { height:300px; }
+body[data-style="daybreak-launch"] .e-gallery figcaption { border-top:1px solid var(--e-rule); padding-top:10px; }
+body[data-style="midnight-launch"] .e-image { border:1px solid var(--e-rule); }
+body[data-style="silver-keynote"] .e-image { box-shadow:var(--shadow); }
+.e-crop-context { position:relative; width:560px; max-width:100%; }.e-crop-context .e-image { height:auto; max-height:none; }.e-crop-mark { position:absolute; left:66.15%; top:36.5%; width:29.9%; height:25.7%; border:3px solid var(--e-accent); pointer-events:none; }
+.e-video-case { display:grid; grid-template-columns:1.45fr 1fr; gap:40px; flex:1; min-height:0; align-items:center; }
+.e-video-case[data-ratio="9:16"] { grid-template-columns:300px minmax(0,1fr); width:940px; max-width:100%; align-self:center; gap:64px; }
+.e-video-frame { width:100%; position:relative; min-width:0; }
+.e-video-frame video,.e-video-fallback img { display:block; width:100%; aspect-ratio:16 / 9; object-fit:contain; background:#22343b; border-radius:var(--e-radius); }
+.e-video-case[data-ratio="9:16"] .e-video-frame { width:203px; justify-self:center; }
+.e-video-case[data-ratio="9:16"] video,.e-video-case[data-ratio="9:16"] .e-video-fallback img { aspect-ratio:9 / 16; }
+.e-video-fallback img { height:290px; width:auto; max-width:100%; margin-inline:auto; }
+.e-video-fallback p { font-size:16px; line-height:1.5; margin-top:8px; }
+[hidden] { display:none !important; }
+.e-controls { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:0; font-size:16px; }
+.e-button { border:1px solid var(--e-rule); border-radius:999px; background:transparent; color:inherit; padding:9px 18px; font:inherit; cursor:pointer; }
+.e-button:disabled { opacity:.55; cursor:default; }
+:focus-visible { outline:3px solid var(--e-accent); outline-offset:4px; }
+.e-chart { display:grid; grid-template-columns:1.65fr 1fr; gap:36px; align-items:center; flex:1; min-height:0; }
+.e-chart svg { width:100%; height:280px; overflow:visible; }
+.e-chart svg text { fill:var(--ink); font-family:inherit; font-size:18px; }
+.e-chart .gridline { stroke:var(--e-rule); stroke-width:1; }.e-chart .baseline { stroke:var(--e-muted); stroke-width:2; }
+.e-chart .series-main { fill:var(--e-accent); }.e-chart .series-other { fill:var(--e-muted); }
+.e-chart .trend { fill:none; stroke:var(--e-accent); stroke-width:4; }
+.e-chart .point { fill:var(--ink); }
+.e-data details { font-size:16px; margin-top:18px; }.e-data summary { cursor:pointer; color:var(--e-accent); padding:7px 0; }
+.e-table { width:100%; border-collapse:collapse; font-size:21px; line-height:1.4; }
+.e-table caption { text-align:left; font-size:16px; color:var(--e-muted); margin-bottom:12px; }
+.e-table td,.e-table th { border-bottom:1px solid var(--e-rule); padding:16px 12px; text-align:left; }
+.e-table th { font-weight:500; }.e-table .numeric { text-align:right; font-variant-numeric:tabular-nums; }
+.e-data .e-table { font-size:16px; }.e-data .e-table td,.e-data .e-table th { padding:6px 8px; }
+.e-quotation { display:flex; flex:1; min-height:0; flex-direction:column; justify-content:center; gap:26px; }
+.e-quotation > .e-lead { padding-left:168px; max-width:100%; }
+.e-quote { display:grid; grid-template-columns:110px 1fr; gap:28px; align-items:start; padding-top:0; }
+.e-quote .e-number { font-size:80px; font-weight:200; color:var(--e-muted); }
+.e-quote blockquote { border-left:2px solid var(--e-accent); padding:4px 0 4px 30px; font-size:34px; line-height:1.55; max-width:27em; }
+.e-quote cite { display:block; padding-left:32px; font-size:16px; line-height:1.7; font-style:normal; margin-top:16px; color:var(--e-muted); }
+.e-reference-list { list-style:none; padding:0; margin:0; display:flex; flex:1; flex-direction:column; justify-content:space-between; gap:14px; }
+.e-reference-list li { display:grid; grid-template-columns:44px 1fr; gap:16px; padding-bottom:12px; border-bottom:1px solid var(--e-rule); font-size:20px; line-height:1.5; }
+.e-reference-list li:last-child { border-bottom:0; }
+.e-reference-list small { display:block; font-size:16px; color:var(--e-muted); margin-top:4px; }
+.e-nav { position:absolute; z-index:30; left:90px; right:90px; bottom:18px; height:40px; display:flex; gap:12px; align-items:center; justify-content:flex-end; font-size:16px; }
+body[data-style="silver-keynote"] #chrome.e-nav { left:90px; right:90px; bottom:18px; padding:0; height:40px; gap:12px; color:var(--e-muted); }
+body[data-style="midnight-launch"] .e-nav { bottom:24px; left:auto; right:245px; }.e-nav select { max-width:165px; font:inherit; color:var(--ink); background:var(--bg); border:1px solid var(--e-rule); border-radius:6px; padding:5px; }
+#media-progress { position:absolute; top:0; left:0; height:3px; background:var(--e-accent); z-index:30; }
+.e-nav .e-button { padding:6px 12px; }.e-nav #page-label { min-width:70px; text-align:center; }
+@media (prefers-reduced-motion:reduce) { .e-slide, .e-slide * { animation:none !important; transition:none !important; } }
+@media print { @page { size:1280px 720px; margin:0; } #media-viewport { position:static; display:block; } #media-viewport > #deck,#media-viewport > #stage { width:1280px; height:auto; transform:none !important; overflow:visible; } .e-slide { position:relative; width:1280px; height:720px; opacity:1; visibility:visible; break-after:page; } .e-nav,#media-progress { display:none; } .e-slide .e-content,.e-slide .pad { inset:88px 90px; } }
+
+body[data-style="daybreak-launch"] .e-gallery[data-gallery="dual"] .e-image,body[data-style="daybreak-launch"] .e-gallery[data-gallery="before-after"] .e-image{height:300px}.e-slide .e-content,.e-slide .pad{inset:72px 90px 90px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:122px minmax(0,1fr);justify-content:stretch;gap:0}.title-zone{display:flex;align-items:center}.e-slide .e-body{min-height:0}.e-copy{gap:20px}.e-split{height:auto;flex:1}.e-figure.portrait-photo{width:255px;justify-self:center}.e-figure.portrait-photo .e-image{height:330px}.e-gallery[data-gallery="mosaic"]{flex:1}.e-nav{bottom:20px!important}.e-slide .footer-count{display:none}body[data-style="midnight-launch"] .e-nav{right:90px}.e-nav select{max-width:140px}body[data-style="silver-keynote"] .e-slide .pad{left:100px;right:100px}body[data-style="silver-keynote"] .e-nav{left:100px!important;right:100px!important}.e-table th:first-child,.e-table td:first-child{padding-left:0}.e-table th:last-child,.e-table td:last-child{padding-right:0}/* Actual presentation components. All geometry uses a 1280 x 720 stage. */
+
+body[data-style] .e-slide:is(.portrait-editorial,.visual-story,.version-comparison,.video-editorial,.quote-editorial)>:is(.e-content,.pad){display:grid;grid-template-columns:minmax(0,1fr);justify-content:stretch;align-items:stretch;text-align:left}
+
+body[data-style] .portrait-editorial .e-content{inset:110px 90px 92px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:22px}
+.portrait-feature{display:grid;grid-template-columns:minmax(0,1fr) 346px;gap:96px;align-items:center;min-height:0}
+.portrait-info{align-self:center;display:flex;flex-direction:column;min-width:0}
+.e-slide .portrait-info h2{font-size:48px;line-height:1.26;letter-spacing:0;max-width:none;margin:0 0 32px}
+.e-slide .portrait-message{font-size:24px;line-height:1.45;color:var(--ink);margin:0 0 26px}
+.portrait-facts{margin:0;max-width:510px}
+.portrait-facts>div{display:grid;grid-template-columns:120px 1fr;gap:24px;border-top:1px solid var(--e-rule);padding:14px 0}
+.portrait-facts dt{font-size:18px;line-height:1.4;color:var(--e-muted)}
+.portrait-facts dd{margin:0;font-size:22px;line-height:1.15;color:var(--ink)}
+.portrait-editorial .e-figure.portrait-photo{width:346px;justify-self:end;align-self:center;margin:0}
+.portrait-editorial .e-figure.portrait-photo .e-image{height:418px;width:346px;object-fit:contain;background:transparent}
+.portrait-editorial .portrait-photo figcaption{text-align:center;font-size:16px;line-height:1.5;margin:0}
+.portrait-editorial [data-source]{margin:0}
+
+body[data-style] .visual-story .e-content{inset:110px 90px 92px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:22px}
+.visual-story-grid{display:grid;grid-template-columns:560px minmax(0,1fr);gap:80px;align-items:center;min-height:0}
+.visual-story .visual-story-copy{display:flex;flex-direction:column;min-width:0}
+body[data-style] .e-slide.visual-story h2{font-size:42px;line-height:1.25;letter-spacing:0;margin:0 0 40px;max-width:none}
+.visual-story .e-copy{gap:20px}
+.visual-story .e-copy h3{font-size:26px;line-height:1.4}
+.visual-story .e-copy p{font-size:22px;line-height:1.6}
+.visual-story .product-plate .e-image{width:560px;height:420px;max-height:none;object-fit:contain}
+.visual-story .e-figure{margin:0}
+.visual-story figcaption{text-align:center}
+.visual-story [data-source]{margin:0}
+body[data-style] .detail-story .e-content{inset:104px 90px 92px;grid-template-rows:minmax(0,1fr) auto;gap:25px}
+.detail-story .detail-feature{display:grid;grid-template-rows:64px 359px;gap:40px;min-height:0}
+body[data-style] .e-slide.visual-story.detail-story h2{font-size:40px;line-height:1.25;margin:0;text-align:center;align-self:center}
+.detail-story .detail-diagram{position:relative;display:grid;grid-template-columns:520px 420px;column-gap:160px;align-items:start;min-height:0}
+.detail-story .detail-context,.detail-story .e-crop-context{width:520px;max-width:none}
+.detail-story .detail-context .e-image{width:520px;height:325px;max-height:none;object-fit:contain}
+.detail-story .detail-view{width:420px;margin-top:46.98px}
+.detail-story .detail-view .e-image{width:420px;height:auto;max-height:none;object-fit:contain}
+.detail-story .detail-connector{position:absolute;inset:0;width:1100px;height:325px;overflow:visible;pointer-events:none;color:var(--e-accent)}
+.detail-story .detail-connector path{fill:none;stroke:currentColor;stroke-width:1.5;opacity:.65}
+.detail-story .detail-connector circle{fill:currentColor}
+
+body[data-style] .version-comparison .e-content{inset:90px 90px;grid-template-rows:56px minmax(0,1fr);gap:28px}
+.version-comparison .title-zone{justify-content:center;text-align:center}
+body[data-style] .e-slide.version-comparison h2{font-size:40px;line-height:1.3;max-width:none;margin:0;letter-spacing:0}
+.version-comparison .e-gallery{display:grid;grid-template-columns:300px 300px;gap:160px;width:760px;margin:0 auto;align-items:start;justify-content:center;flex:none}
+.version-comparison .e-figure{margin:0;gap:12px;align-items:center}
+body[data-style] .version-comparison .e-gallery[data-gallery="before-after"] .e-image{width:253.333px;height:380px;max-height:none;object-fit:contain;border-radius:var(--e-radius);background:transparent}
+.version-comparison figcaption{font-size:18px;line-height:1.45;text-align:center}
+.version-comparison .e-fig-label{font-size:22px;margin-bottom:6px}
+body[data-style] .video-editorial .e-content{inset:104px 90px 92px;grid-template-rows:64px minmax(0,1fr) auto;gap:30px}
+body[data-style] .e-slide.video-editorial h2{font-size:40px;line-height:1.25;letter-spacing:0;max-width:none;margin:0}
+.video-editorial .video-layout{display:grid;grid-template-columns:640px minmax(0,1fr);gap:70px;align-items:center;min-height:0}
+.video-editorial .e-video-frame{width:640px;height:360px}
+.video-editorial video{display:block;width:100%;height:100%;aspect-ratio:16/9;object-fit:contain;border-radius:var(--e-radius)}
+.video-editorial .video-notes{min-width:0}
+.video-editorial h3{font-size:28px;line-height:1.4;margin:0 0 20px}
+.video-steps{list-style:none;margin:0;padding:0;display:grid}
+.video-steps li{display:grid;grid-template-columns:36px minmax(0,1fr);gap:18px;padding:12px 0;border-top:1px solid var(--e-rule)}
+.video-steps .step-index{font-size:19px;color:var(--e-accent);padding-top:3px}
+.video-steps strong{display:block;font-size:22px;line-height:1.3;font-weight:400}
+.video-steps small{display:block;font-size:17px;line-height:1.45;color:var(--e-muted);margin-top:5px}
+.video-editorial .video-meta{font-size:16px;line-height:1.5;color:var(--e-muted);margin:14px 0 0}
+.video-editorial [data-source]{margin:0;font-size:16px}
+.video-editorial [hidden]{display:none!important}.video-editorial .e-video-fallback img{width:100%;height:310px;object-fit:contain}.mobile-editorial .e-video-fallback img{height:420px;aspect-ratio:9/16}
+body[data-style] .mobile-editorial .e-content{inset:98px 110px 84px;grid-template-rows:minmax(0,1fr) auto;gap:24px}
+.mobile-editorial .video-layout{width:980px;margin:auto;grid-template-columns:600px 264.375px;gap:115.625px}
+.mobile-editorial .video-notes{grid-column:1;grid-row:1}
+.mobile-editorial .e-video-frame{grid-column:2;grid-row:1;width:264.375px;height:470px}
+.mobile-editorial video{aspect-ratio:9/16;border-radius:var(--e-radius)}
+body[data-style] .e-slide.mobile-editorial h2{font-size:44px;line-height:1.28;margin:0 0 32px}
+.mobile-editorial h3{font-size:26px;margin-bottom:20px}
+.mobile-editorial .video-steps{width:520px}
+.mobile-editorial .video-steps li{grid-template-columns:36px 1fr;padding:18px 0}.mobile-editorial .video-steps li>div{display:flex;align-items:baseline;gap:26px}.mobile-editorial .video-steps strong{white-space:nowrap}
+.mobile-editorial .video-steps strong{font-size:22px}
+.mobile-editorial .video-steps small{font-size:18px;margin:0}
+body[data-style] .quote-editorial .e-content{inset:104px 90px 92px;grid-template-rows:minmax(0,1fr) auto;gap:30px}
+.quote-editorial .quote-feature{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:0}
+body[data-style] .e-slide.quote-editorial h2{font-size:20px;line-height:1.5;letter-spacing:3px;color:var(--e-muted);margin:0 0 24px;max-width:none}
+.quote-editorial .quote-glyph{font-size:96px;line-height:.65;color:var(--e-accent);height:60px;margin:0 0 24px;user-select:none}
+.quote-editorial blockquote{margin:0;width:100%;font-size:52px;line-height:1.4;letter-spacing:0;color:var(--ink);border:0;padding:0;font-weight:400}
+.quote-editorial blockquote .quote-line{display:block;white-space:nowrap}
+.quote-editorial [data-citation]{font-size:18px;vertical-align:super;margin-left:8px;letter-spacing:0}
+.quote-editorial cite{font-size:20px;line-height:1.5;color:var(--e-muted);font-style:normal;margin-top:32px}
+.quote-editorial [data-source]{font-size:16px;margin:0}
+
+.e-slide .quote-attribution-link{color:inherit;text-decoration:none}.e-slide .quote-attribution-link:hover{text-decoration:underline}
+.e-slide .e-credit{font-size:16px;line-height:1.5;color:var(--e-muted);margin:0}
+body[data-style] .visual-story.source-free .e-content{grid-template-rows:minmax(0,1fr);gap:0}
+body[data-style] .detail-story.source-free .detail-feature{align-content:center}
+body[data-style] .video-editorial.source-free:not(.mobile-editorial) .e-content{grid-template-rows:64px 360px;gap:30px;align-content:center}
+body[data-style] .mobile-editorial.source-free .e-content,body[data-style] .quote-editorial.source-free .e-content{grid-template-rows:minmax(0,1fr);gap:0}
+
+/* Warm paper and silver keep their own colors, margins and reading axes. */
+/* Optical spacing for warm paper galleries: move complete image/caption groups. */
+body[data-style="daybreak-launch"] .e-slide:not(.version-comparison) .e-gallery:is([data-gallery="sequence"],[data-gallery="mosaic"],[data-gallery="series-4"],[data-gallery="series-5"]){transform:translateY(24px)}
+body[data-style="daybreak-launch"] .version-comparison .title-zone{transform:translateY(-18px)}
+body[data-style="silver-keynote"] .e-slide .title-zone{justify-content:center;text-align:center}
+body[data-style="daybreak-launch"] .portrait-editorial .e-content,body[data-style="silver-keynote"] .portrait-editorial .pad{inset:110px 120px 92px}
+body[data-style="daybreak-launch"] .visual-story .e-content,body[data-style="silver-keynote"] .visual-story .pad{inset:110px 120px 92px}
+body[data-style="daybreak-launch"] .visual-story-grid,body[data-style="silver-keynote"] .visual-story-grid{grid-template-columns:560px minmax(0,1fr);gap:60px}
+body[data-style="daybreak-launch"] .video-editorial .e-content,body[data-style="silver-keynote"] .video-editorial .pad{inset:104px 120px 92px}
+body[data-style="daybreak-launch"] .video-editorial .video-layout,body[data-style="silver-keynote"] .video-editorial .video-layout{grid-template-columns:640px minmax(0,1fr);gap:60px}
+body[data-style="daybreak-launch"] .mobile-editorial .e-content,body[data-style="silver-keynote"] .mobile-editorial .pad{inset:98px 120px 84px;grid-template-rows:minmax(0,1fr);gap:0}
+body[data-style="daybreak-launch"] .mobile-editorial .video-layout,body[data-style="silver-keynote"] .mobile-editorial .video-layout{grid-template-columns:600px 264.375px;gap:115.625px}
+body[data-style="silver-keynote"] .portrait-editorial .pad,body[data-style="silver-keynote"] .visual-story .pad{grid-template-rows:minmax(0,1fr) auto;gap:22px}
+body[data-style="silver-keynote"] .visual-story.source-free .pad{grid-template-rows:minmax(0,1fr);gap:0}
+body[data-style="silver-keynote"] .video-editorial.source-free:not(.mobile-editorial) .pad{grid-template-rows:64px 360px;gap:30px;align-content:center}
+body[data-style="silver-keynote"] .version-comparison .pad{inset:90px 120px;grid-template-rows:56px minmax(0,1fr);gap:28px}
+body[data-style="silver-keynote"] .quote-editorial .pad{inset:104px 120px 92px;grid-template-rows:minmax(0,1fr);gap:0}
+body[data-style="daybreak-launch"] .detail-story .detail-diagram,body[data-style="silver-keynote"] .detail-story .detail-diagram{grid-template-columns:500px 390px;column-gap:150px}
+body[data-style="daybreak-launch"] .detail-story .detail-context,body[data-style="daybreak-launch"] .detail-story .e-crop-context,body[data-style="silver-keynote"] .detail-story .detail-context,body[data-style="silver-keynote"] .detail-story .e-crop-context{width:500px}
+body[data-style="daybreak-launch"] .detail-story .detail-context .e-image,body[data-style="silver-keynote"] .detail-story .detail-context .e-image{width:500px;height:312.5px}
+body[data-style="daybreak-launch"] .detail-story .detail-view,body[data-style="silver-keynote"] .detail-story .detail-view{width:390px;margin-top:48.9052px}
+body[data-style="daybreak-launch"] .detail-story .detail-connector,body[data-style="silver-keynote"] .detail-story .detail-connector{width:1040px;height:312.5px}
+body[data-style="daybreak-launch"] .detail-story .detail-feature,body[data-style="silver-keynote"] .detail-story .detail-feature{grid-template-rows:64px 350px;gap:36px}
+body[data-style="daybreak-launch"] .quote-editorial .quote-feature{align-items:flex-start;text-align:left;width:900px;justify-self:center;position:relative;align-self:center;height:auto;padding-block:8px;padding-left:60px;border-left:2px solid var(--e-accent)}
+body[data-style="daybreak-launch"] .quote-editorial blockquote{font-size:48px}
+body[data-style="daybreak-launch"] .quote-editorial .quote-glyph{font-size:80px;height:52px;margin-bottom:20px}
+body[data-style="daybreak-launch"] .quote-editorial cite{margin-top:28px}
+
+body[data-style="midnight-launch"] .video-editorial video{border-radius:22px}body[data-style="midnight-launch"] .mobile-editorial video{border-radius:26px}body[data-style="midnight-launch"] .portrait-facts>div{border-top-color:rgba(245,245,247,.15)}body[data-style="midnight-launch"] .video-steps li{border-top-color:rgba(245,245,247,.16)}
+</style></head><body data-style="midnight-launch" data-name="资料工作台"><main id="media-viewport" aria-label="资料工作台"><div class="deck" id="deck"><section class="slide source-free e-slide active" id="slide-01" data-slide="1" data-layout="media-single" data-sec="观察" aria-hidden="false" aria-labelledby="title-01"><header class="meta-row"><span>资料工作台</span><span>观察</span></header><div class="e-content"><div class="title-zone"><h1 id="title-01">从一次观察 开始积累</h1></div><div class="e-body"><div class="e-split hero"><div class="e-copy"><h3>先留下最初的问题</h3><p>记录看到的现象。<br>保留当时的材料。<br>给后续整理留下线索。</p></div><figure class="e-figure e-caption-centered e-hero"><img class="e-image" src="../media/hero.svg" alt="山形、路径与日光组成的观察档案图版" data-fit="cover" ><figcaption>观察档案 · 把视线带向远处</figcaption></figure></div></div></div><footer class="meta-row"><span>从资料到交付</span></footer></section><section class="slide source-free e-slide" id="slide-02" data-slide="2" data-layout="media-single" data-sec="工作台" aria-hidden="true" aria-labelledby="title-02"><header class="meta-row"><span>资料工作台</span><span>工作台</span></header><div class="e-content"><div class="title-zone"><h2 id="title-02">打开工作台 继续今天的整理</h2></div><div class="e-body"><div class="e-split"><figure class="e-figure e-caption-centered "><img class="e-image" src="../media/workbench.png" alt="资料工作台概念界面，32 份资料中已复核 24 份" data-fit="contain" ><figcaption>资料工作台 · 今日进度</figcaption></figure><div class="e-copy"><h3>还有 8 份资料待整理</h3><p>先处理未完成的材料。<br>复核后更新状态。<br>中途停下，下次接着做。</p></div></div></div></div><footer class="meta-row"><span>从资料到交付</span></footer></section><section class="slide e-slide portrait-editorial" id="slide-03" data-slide="3" data-layout="media-single" data-sec="人物档案" aria-hidden="true" aria-labelledby="title-03"><header class="meta-row"><span>资料工作台</span><span>人物档案</span></header><div class="e-content"><div class="portrait-feature"><div class="portrait-info"><h2 id="title-03">人物资料<br>从身份与出处开始</h2><p class="portrait-message">让照片与资料一起保存</p><dl class="portrait-facts"><div><dt>姓名</dt><dd>Neil Armstrong</dd></div><div><dt>发布机构</dt><dd>NASA</dd></div><div><dt>图片编号</dt><dd>S69-31741</dd></div></dl></div><figure class="e-figure e-caption-centered portrait-photo"><img class="e-image" src="../media/armstrong-nasa.jpg" alt="NASA 官方肖像中的 Neil Armstrong" data-fit="contain" ><figcaption>Neil Armstrong · NASA 官方肖像</figcaption></figure></div><p class="e-credit" data-source>照片来源：NASA · <a href="https://www.nasa.gov/image-article/official-portrait-of-neil-armstrong/" target="_blank" rel="noopener">原图</a></p></div><footer class="meta-row"><span>从资料到交付</span></footer></section><section class="slide source-free e-slide visual-story product-story" id="slide-04" data-slide="4" data-layout="media-single" data-sec="产品档案" aria-hidden="true" aria-labelledby="title-04"><header class="meta-row"><span>资料工作台</span><span>产品档案</span></header><div class="e-content"><div class="visual-story-grid"><figure class="e-figure e-caption-centered product-plate"><img class="e-image" src="../media/product.svg" alt="相机概念图，机身、镜头与按钮完整可见" data-fit="contain" ><figcaption>观察相机 · 概念图</figcaption></figure><div class="visual-story-copy"><h2 id="title-04">产品档案<br>先记录完整外形</h2><div class="e-copy"><h3>把观察随手记下来</h3><p>机身、镜头与按钮<br>构成一次记录的入口。<br>本图为设计概念，非实物产品。</p></div></div></div></div><footer class="meta-row"><span>从资料到交付</span></footer></section><section class="slide source-free e-slide visual-story detail-story" id="slide-05" data-slide="5" data-layout="media-single" data-sec="工作台" aria-hidden="true" aria-labelledby="title-05"><header class="meta-row"><span>资料工作台</span><span>工作台</span></header><div class="e-content"><div class="detail-feature"><h2 id="title-05">复核进度 回到同一组资料</h2><div class="detail-diagram"><figure class="e-figure e-caption-centered detail-context e-crop-figure"><div class="e-crop-context"><img class="e-image" src="../media/workbench.png" alt="工作台完整概念界面，标出复核比例区域" data-fit="contain" ><span class="e-crop-mark" aria-hidden="true"></span></div><figcaption>资料工作台 · 今日进度</figcaption></figure><figure class="e-figure e-caption-centered detail-view"><img class="e-image" src="../media/workbench-detail.png" alt="工作台右侧局部，示例复核比例为 75%" data-fit="contain" ><figcaption>已复核 24 / 32 份 · 示例数据</figcaption></figure><svg class="detail-connector" viewBox="0 0 1100 325.0" aria-hidden="true"><path d="M 499.46000000000004 160.3875 H 680"/><circle cx="499.46000000000004" cy="160.3875" r="3"/></svg></div></div></div><footer class="meta-row"><span>从资料到交付</span></footer></section><section class="slide source-free e-slide" id="slide-06" data-slide="6" data-layout="media-gallery" data-sec="观察工具" aria-hidden="true" aria-labelledby="title-06"><header class="meta-row"><span>资料工作台</span><span>观察工具</span></header><div class="e-content"><div class="title-zone"><h2 id="title-06">一套观察工具 两种记录方式</h2></div><div class="e-body"><div class="e-gallery" data-gallery="dual"><figure class="e-figure e-caption-centered "><img class="e-image" src="../media/product.svg" alt="观察相机概念图" data-fit="contain" ><figcaption><span class="e-fig-label">观察相机</span>留下现场画面</figcaption></figure><figure class="e-figure e-caption-centered "><img class="e-image" src="../media/series-1.svg" alt="观察档案笔记封面" data-fit="contain" ><figcaption><span class="e-fig-label">观察手记</span>保留当时的问题</figcaption></figure></div></div></div><footer class="meta-row"><span>从资料到交付</span></footer></section><section class="slide source-free e-slide" id="slide-07" data-slide="7" data-layout="media-gallery" data-sec="资料路径" aria-hidden="true" aria-labelledby="title-07"><header class="meta-row"><span>资料工作台</span><span>资料路径</span></header><div class="e-content"><div class="title-zone"><h2 id="title-07">先观察 再收集 后比较</h2></div><div class="e-body"><div class="e-gallery" data-gallery="sequence"><figure class="e-figure e-caption-centered "><img class="e-image" src="../media/series-1.svg" alt="观察档案图版：观察" data-fit="contain" ><figcaption><span class="e-fig-label"><b>01</b>观察</span></figcaption></figure><figure class="e-figure e-caption-centered "><img class="e-image" src="../media/series-2.svg" alt="观察档案图版：收集" data-fit="contain" ><figcaption><span class="e-fig-label"><b>02</b>收集</span></figcaption></figure><figure class="e-figure e-caption-centered "><img class="e-image" src="../media/series-3.svg" alt="观察档案图版：比较" data-fit="contain" ><figcaption><span class="e-fig-label"><b>03</b>比较</span></figcaption></figure></div></div></div><footer class="meta-row"><span>从资料到交付</span></footer></section><section class="slide source-free e-slide" id="slide-08" data-slide="8" data-layout="media-gallery" data-sec="工作台" aria-hidden="true" aria-labelledby="title-08"><header class="meta-row"><span>资料工作台</span><span>工作台</span></header><div class="e-content"><div class="title-zone"><h2 id="title-08">一眼看见进度 也能追到依据</h2></div><div class="e-body"><div class="e-gallery" data-gallery="mosaic"><figure class="e-figure e-caption-centered "><img class="e-image" src="../media/workbench.png" alt="资料工作台完整概念界面" data-fit="contain" ><figcaption>资料工作台 · 今日进度</figcaption></figure><figure class="e-figure e-caption-centered "><img class="e-image" src="../media/workbench-detail.png" alt="工作台局部，75% 已复核" data-fit="contain" ><figcaption>复核进度 · 75%</figcaption></figure><figure class="e-figure e-caption-centered "><img class="e-image" src="../media/workbench-context.png" alt="工作台本组资料与收集复核交付路径" data-fit="contain" ><figcaption>本组资料 · 32 份</figcaption></figure></div></div></div><footer class="meta-row"><span>从资料到交付</span></footer></section><section class="slide source-free e-slide" id="slide-09" data-slide="9" data-layout="media-gallery" data-sec="资料路径" aria-hidden="true" aria-labelledby="title-09"><header class="meta-row"><span>资料工作台</span><span>资料路径</span></header><div class="e-content"><div class="title-zone"><h2 id="title-09">把观察 逐步变成自己的解释</h2></div><div class="e-body"><div class="e-gallery" data-gallery="series-4"><figure class="e-figure e-caption-centered "><img class="e-image" src="../media/series-1.svg" alt="观察档案图版：观察" data-fit="contain" ><figcaption><span class="e-fig-label"><b>01</b>观察</span></figcaption></figure><figure class="e-figure e-caption-centered "><img class="e-image" src="../media/series-2.svg" alt="观察档案图版：收集" data-fit="contain" ><figcaption><span class="e-fig-label"><b>02</b>收集</span></figcaption></figure><figure class="e-figure e-caption-centered "><img class="e-image" src="../media/series-3.svg" alt="观察档案图版：比较" data-fit="contain" ><figcaption><span class="e-fig-label"><b>03</b>比较</span></figcaption></figure><figure class="e-figure e-caption-centered "><img class="e-image" src="../media/series-4.svg" alt="观察档案图版：解释" data-fit="contain" ><figcaption><span class="e-fig-label"><b>04</b>解释</span></figcaption></figure></div></div></div><footer class="meta-row"><span>从资料到交付</span></footer></section><section class="slide source-free e-slide" id="slide-10" data-slide="10" data-layout="media-gallery" data-sec="交付" aria-hidden="true" aria-labelledby="title-10"><header class="meta-row"><span>资料工作台</span><span>交付</span></header><div class="e-content"><div class="title-zone"><h2 id="title-10">从第一眼观察 到最后一份交付</h2></div><div class="e-body"><div class="e-gallery" data-gallery="series-5"><figure class="e-figure e-caption-centered "><img class="e-image" src="../media/series-1.svg" alt="观察档案图版：观察" data-fit="contain" ><figcaption><span class="e-fig-label"><b>01</b>观察</span></figcaption></figure><figure class="e-figure e-caption-centered "><img class="e-image" src="../media/series-2.svg" alt="观察档案图版：收集" data-fit="contain" ><figcaption><span class="e-fig-label"><b>02</b>收集</span></figcaption></figure><figure class="e-figure e-caption-centered "><img class="e-image" src="../media/series-3.svg" alt="观察档案图版：比较" data-fit="contain" ><figcaption><span class="e-fig-label"><b>03</b>比较</span></figcaption></figure><figure class="e-figure e-caption-centered "><img class="e-image" src="../media/series-4.svg" alt="观察档案图版：解释" data-fit="contain" ><figcaption><span class="e-fig-label"><b>04</b>解释</span></figcaption></figure><figure class="e-figure e-caption-centered "><img class="e-image" src="../media/series-5.svg" alt="观察档案图版：交付" data-fit="contain" ><figcaption><span class="e-fig-label"><b>05</b>交付</span></figcaption></figure></div></div></div><footer class="meta-row"><span>从资料到交付</span></footer></section><section class="slide source-free e-slide version-comparison" id="slide-11" data-slide="11" data-layout="media-gallery" data-sec="版本记录" aria-hidden="true" aria-labelledby="title-11"><header class="meta-row"><span>资料工作台</span><span>版本记录</span></header><div class="e-content"><div class="title-zone"><h2 id="title-11">每次修改 都留一份可回看的版本</h2></div><div class="e-body"><div class="e-gallery" data-gallery="before-after"><figure class="e-figure e-caption-centered "><img class="e-image" src="../media/series-1.svg" alt="观察手记的最初版本" data-fit="contain" ><figcaption><span class="e-fig-label">版本 A</span>观察阶段</figcaption></figure><figure class="e-figure e-caption-centered "><img class="e-image" src="../media/series-4.svg" alt="观察手记的解释阶段版本" data-fit="contain" ><figcaption><span class="e-fig-label">版本 B</span>解释阶段</figcaption></figure></div></div></div><footer class="meta-row"><span>从资料到交付</span></footer></section><section class="slide source-free e-slide video-editorial" id="slide-12" data-slide="12" data-layout="media-video" data-sec="操作演示" aria-hidden="true" aria-labelledby="title-12"><header class="meta-row"><span>资料工作台</span><span>操作演示</span></header><div class="e-content"><div class="title-zone"><h2 id="title-12">把一份材料 推进到可交付状态</h2></div><div class="video-layout" data-video-case data-ratio="16:9"><div class="e-video-frame"><video controls playsinline preload="metadata" poster="../media/poster-landscape.jpg" src="../media/workflow-landscape.mp4" aria-label="16:9 资料工作台流程动画" aria-describedby="landscape-description"></video><div class="e-video-fallback" data-video-fallback hidden><img src="../media/poster-landscape.jpg" alt="流程动画首帧，材料进入收集阶段"><p>视频不可用。材料依次经过收集、复核和交付三个阶段。</p></div></div><div class="video-notes"><h3>从收集走到交付</h3><div id="landscape-description"><ol class="video-steps"><li><span class="step-index">01</span><div><strong>收集材料</strong><small>保留材料与原始出处</small></div></li><li><span class="step-index">02</span><div><strong>核对原文</strong><small>更新每份材料的确认状态</small></div></li><li><span class="step-index">03</span><div><strong>完成正文</strong><small>交付时一起带上完整依据</small></div></li></ol></div><p class="video-meta">概念流程动画 · 无声、无对白 · <span data-duration>6 秒</span></p></div><span data-video-state hidden>待播放</span></div></div><footer class="meta-row"><span>从资料到交付</span></footer></section><section class="slide source-free e-slide video-editorial mobile-editorial" id="slide-13" data-slide="13" data-layout="media-video" data-sec="操作演示" aria-hidden="true" aria-labelledby="title-13"><header class="meta-row"><span>资料工作台</span><span>操作演示</span></header><div class="e-content"><div class="video-layout" data-video-case data-ratio="9:16"><div class="e-video-frame"><video controls playsinline preload="metadata" poster="../media/poster-portrait.jpg" src="../media/workflow-portrait.mp4" aria-label="9:16 资料工作台流程动画" aria-describedby="portrait-description"></video><div class="e-video-fallback" data-video-fallback hidden><img src="../media/poster-portrait.jpg" alt="流程动画首帧，材料进入收集阶段"><p>视频不可用。材料依次经过收集、复核和交付三个阶段。</p></div></div><div class="video-notes"><h2 id="title-13">在移动端<br>接着完成资料复核</h2><h3>从收集走到交付</h3><div id="portrait-description"><ol class="video-steps"><li><span class="step-index">01</span><div><strong>收集材料</strong><small>保留材料与原始出处</small></div></li><li><span class="step-index">02</span><div><strong>核对原文</strong><small>更新每份材料的确认状态</small></div></li><li><span class="step-index">03</span><div><strong>完成正文</strong><small>交付时一起带上完整依据</small></div></li></ol></div><p class="video-meta">概念流程动画 · 无声、无对白 · <span data-duration>6 秒</span></p></div><span data-video-state hidden>待播放</span></div></div><footer class="meta-row"><span>从资料到交付</span></footer></section><section class="slide source-free e-slide" id="slide-14" data-slide="14" data-layout="media-chart" data-sec="进度记录" aria-hidden="true" aria-labelledby="title-14"><header class="meta-row"><span>资料工作台</span><span>进度记录</span></header><div class="e-content"><div class="title-zone"><h2 id="title-14">把时间花在哪里 先拆开看</h2></div><div class="e-body"><div class="e-chart" data-chart="bar" data-unit="分钟" data-status="demo" data-baseline="0" data-total="100" aria-describedby="bar-summary"><svg viewBox="0 0 570 290" role="img" aria-labelledby="bar-title bar-desc"><title id="bar-title">演示数据：复核 为 35 分钟</title><desc id="bar-desc">收集 20分钟；复核 35分钟；整理 50分钟。资料工作台的示例数据。</desc><line class="baseline" x1="100" y1="40" x2="100" y2="232"/><text x="100" y="261" text-anchor="middle">0</text><line class="gridline" x1="220" y1="40" x2="220" y2="232"/><text x="220" y="261" text-anchor="middle">20</text><line class="gridline" x1="340" y1="40" x2="340" y2="232"/><text x="340" y="261" text-anchor="middle">40</text><line class="gridline" x1="460" y1="40" x2="460" y2="232"/><text x="460" y="261" text-anchor="middle">60</text><text x="82" y="79" text-anchor="end">收集</text><rect class="series-other" x="100" y="55" width="120" height="32"/><text x="232" y="79">20</text><text x="82" y="141" text-anchor="end">复核</text><rect class="series-main" x="100" y="117" width="210" height="32"/><text x="322" y="141">35</text><text x="82" y="203" text-anchor="end">整理</text><rect class="series-other" x="100" y="179" width="300" height="32"/><text x="412" y="203">50</text><text x="485" y="261">分钟</text></svg><div class="e-data"><p class="e-lead" id="bar-summary">复核 为 35 分钟<br><a href="../media/demo-data.json" data-source target="_blank" rel="noopener">演示数据</a> · 用于说明统计方式</p><details><summary>查看完整数据</summary><table class="e-table"><caption>演示数据 · 分钟</caption><thead><tr><th scope="col">项目</th><th class="numeric" scope="col">分钟</th></tr></thead><tbody><tr><th scope="row">收集</th><td class="numeric">20</td></tr><tr><th scope="row">复核</th><td class="numeric">35</td></tr><tr><th scope="row">整理</th><td class="numeric">50</td></tr></tbody></table></details></div></div></div></div><footer class="meta-row"><span>从资料到交付</span></footer></section><section class="slide source-free e-slide" id="slide-15" data-slide="15" data-layout="media-chart" data-sec="进度记录" aria-hidden="true" aria-labelledby="title-15"><header class="meta-row"><span>资料工作台</span><span>进度记录</span></header><div class="e-content"><div class="title-zone"><h2 id="title-15">每周保留一份推进记录</h2></div><div class="e-body"><div class="e-chart" data-chart="line" data-unit="件" data-status="demo" data-baseline="0" data-total="100" aria-describedby="line-summary"><svg viewBox="0 0 570 290" role="img" aria-labelledby="line-title line-desc"><title id="line-title">演示数据：第 4 周达到 24 件</title><desc id="line-desc">第 1 周 12件；第 2 周 18件；第 3 周 15件；第 4 周 24件。资料工作台的示例数据。</desc><line class="baseline" x1="65" y1="230" x2="475" y2="230"/><text x="50" y="236" text-anchor="end">0</text><line class="gridline" x1="65" y1="170" x2="475" y2="170"/><text x="50" y="176" text-anchor="end">10</text><line class="gridline" x1="65" y1="110" x2="475" y2="110"/><text x="50" y="116" text-anchor="end">20</text><line class="gridline" x1="65" y1="50" x2="475" y2="50"/><text x="50" y="56" text-anchor="end">30</text><polyline class="trend" points="80,158 205,122 330,140 455,86"/><circle class="point" cx="80" cy="158" r="5"/><text x="80" y="142" text-anchor="middle">12</text><text x="80" y="263" text-anchor="middle">第 1 周</text><circle class="point" cx="205" cy="122" r="5"/><text x="205" y="106" text-anchor="middle">18</text><text x="205" y="263" text-anchor="middle">第 2 周</text><circle class="point" cx="330" cy="140" r="5"/><text x="330" y="124" text-anchor="middle">15</text><text x="330" y="263" text-anchor="middle">第 3 周</text><circle class="point" cx="455" cy="86" r="5"/><text x="455" y="70" text-anchor="middle">24</text><text x="455" y="263" text-anchor="middle">第 4 周</text><text x="16" y="24">件</text></svg><div class="e-data"><p class="e-lead" id="line-summary">第 4 周达到 24 件<br><a href="../media/demo-data.json" data-source target="_blank" rel="noopener">演示数据</a> · 用于说明统计方式</p><details><summary>查看完整数据</summary><table class="e-table"><caption>演示数据 · 件</caption><thead><tr><th scope="col">项目</th><th class="numeric" scope="col">件</th></tr></thead><tbody><tr><th scope="row">第 1 周</th><td class="numeric">12</td></tr><tr><th scope="row">第 2 周</th><td class="numeric">18</td></tr><tr><th scope="row">第 3 周</th><td class="numeric">15</td></tr><tr><th scope="row">第 4 周</th><td class="numeric">24</td></tr></tbody></table></details></div></div></div></div><footer class="meta-row"><span>从资料到交付</span></footer></section><section class="slide source-free e-slide" id="slide-16" data-slide="16" data-layout="media-chart" data-sec="进度记录" aria-hidden="true" aria-labelledby="title-16"><header class="meta-row"><span>资料工作台</span><span>进度记录</span></header><div class="e-content"><div class="title-zone"><h2 id="title-16">不同资料 共同组成主题档案</h2></div><div class="e-body"><div class="e-chart" data-chart="composition" data-unit="%" data-status="demo" data-baseline="0" data-total="100" aria-describedby="composition-summary"><svg viewBox="0 0 570 290" role="img" aria-labelledby="composition-title composition-desc"><title id="composition-title">演示数据：文章占一半</title><desc id="composition-desc">文章 50%；图片 30%；视频 20%。资料工作台的示例数据。</desc><rect x="30" y="90" width="250" height="60" fill="var(--e-accent)"/><text x="155.0" y="190" text-anchor="middle">文章 50%</text><rect x="280" y="90" width="150" height="60" fill="var(--e-muted)"/><text x="355.0" y="213" text-anchor="middle">图片 30%</text><rect x="430" y="90" width="100" height="60" fill="var(--e-rule)"/><text x="480.0" y="236" text-anchor="middle">视频 20%</text><text x="30" y="55">同一整体 · 合计 100%</text></svg><div class="e-data"><p class="e-lead" id="composition-summary">文章占一半<br><a href="../media/demo-data.json" data-source target="_blank" rel="noopener">演示数据</a> · 用于说明统计方式</p><details><summary>查看完整数据</summary><table class="e-table"><caption>演示数据 · %</caption><thead><tr><th scope="col">项目</th><th class="numeric" scope="col">%</th></tr></thead><tbody><tr><th scope="row">文章</th><td class="numeric">50</td></tr><tr><th scope="row">图片</th><td class="numeric">30</td></tr><tr><th scope="row">视频</th><td class="numeric">20</td></tr></tbody></table></details></div></div></div></div><footer class="meta-row"><span>从资料到交付</span></footer></section><section class="slide source-free e-slide" id="slide-17" data-slide="17" data-layout="media-table" data-sec="时间记录" aria-hidden="true" aria-labelledby="title-17"><header class="meta-row"><span>资料工作台</span><span>时间记录</span></header><div class="e-content"><div class="title-zone"><h2 id="title-17">每一步的用时 都能回头查</h2></div><div class="e-body"><table class="e-table"><caption>资料整理用时 · <a href="../media/demo-data.json" target="_blank" rel="noopener">示例数据</a> · 单位：分钟</caption><thead><tr><th scope="col">项目</th><th class="numeric" scope="col">分钟</th></tr></thead><tbody><tr><th scope="row">收集</th><td class="numeric">20</td></tr><tr><th scope="row">复核</th><td class="numeric">35</td></tr><tr><th scope="row">整理</th><td class="numeric">50</td></tr></tbody></table><p class="e-lead">按阶段分别记录，复盘时再看时间如何分配。</p></div></div><footer class="meta-row"><span>从资料到交付</span></footer></section><section class="slide source-free e-slide quote-editorial" id="slide-18" data-slide="18" data-layout="media-citation" data-sec="工作约定" aria-hidden="true" aria-labelledby="title-18"><header class="meta-row"><span>资料工作台</span><span>工作约定</span></header><div class="e-content"><div class="quote-feature"><h2 id="title-18">工作约定</h2><div class="quote-glyph" aria-hidden="true">“</div><blockquote cite="../media/brief.html"><span class="quote-line">内容往前走，</span><span class="quote-line">来源和状态一起往前走。<span id="quote-origin"></span></span></blockquote><cite data-quote-source><a class="quote-attribution-link" href="../media/brief.html" target="_blank" rel="noopener">资料工作台 · 本提案工作约定</a></cite></div></div><footer class="meta-row"><span>从资料到交付</span></footer></section><section class="slide source-free e-slide" id="slide-19" data-slide="19" data-layout="media-references" data-sec="资料目录" aria-hidden="true" aria-labelledby="title-19"><header class="meta-row"><span>资料工作台</span><span>资料目录</span></header><div class="e-content"><div class="title-zone"><h2 id="title-19">原始材料 留给下一次继续使用</h2></div><div class="e-body"><ol class="e-reference-list"><li id="ref-1" data-reference data-kind="web" data-author="本提案" data-year="2026" data-locator="工作约定"><span>[1]</span><div><cite>资料工作台 · 提案说明</cite><small>本提案 · 2026 · 工作约定 · 概念范围与工作约定 · <a href="../media/brief.html" target="_blank" rel="noopener">打开说明</a> · <a href="#quote-origin">返回引语</a></small></div></li><li id="ref-2" data-reference data-kind="web" data-author="本提案" data-year="2026" data-locator="示例数据"><span>[2]</span><div><cite>资料工作台 · 数据与界面</cite><small>本提案 · 2026 · 示例数据 · 概念界面及示例数据 · <a href="../media/workbench.html" target="_blank" rel="noopener">界面</a> · <a href="../media/demo-data.json" target="_blank" rel="noopener">数据</a></small></div></li><li id="ref-3" data-reference data-kind="image" data-author="NASA" data-year="照片日期未核实" data-locator="S69-31741"><span>[3]</span><div><cite>NASA · Neil Armstrong 官方肖像</cite><small>NASA · 照片日期未核实 · S69-31741 · 图片编号 S69-31741 · <a href="https://www.nasa.gov/image-article/official-portrait-of-neil-armstrong/" target="_blank" rel="noopener">原图页面</a></small></div></li><li id="ref-4" data-reference data-kind="web" data-author="本提案" data-year="2026" data-locator="原创资产"><span>[4]</span><div><cite>观察档案 · 图版与流程动画</cite><small>本提案 · 2026 · 原创资产 · 原创概念素材 · <a href="../media/brief.html#assets" target="_blank" rel="noopener">查看素材说明</a> · <a href="../media/workflow-landscape.mp4" target="_blank" rel="noopener">横屏视频</a> · <a href="../media/workflow-portrait.mp4" target="_blank" rel="noopener">竖屏视频</a></small></div></li></ol></div></div><footer class="meta-row"><span>从资料到交付</span></footer></section><div id="media-progress" aria-hidden="true"></div><nav class="e-nav" id="chrome" aria-label="演示导航"><select id="chapter" aria-label="章节"><option>观察</option><option>工作台</option><option>人物档案</option><option>产品档案</option><option>观察工具</option><option>资料路径</option><option>交付</option><option>版本记录</option><option>操作演示</option><option>进度记录</option><option>时间记录</option><option>工作约定</option><option>资料目录</option></select><button class="e-button" id="previous" aria-label="上一页">←</button><span id="page-label" aria-live="polite">01 / 19</span><button class="e-button" id="next" aria-label="下一页">→</button></nav></div></main><script>/* Shared controller, inlined into portable HTML; no network or framework. */
+(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const stage = document.querySelector('#deck, #stage');
+  const interactive = 'a,button,input,textarea,select,video,audio,summary,[contenteditable],[role="button"],[data-no-nav]';
+  let current = -1;
+  const videos = [...document.querySelectorAll('video')];
+  function pauseOutside(active) { videos.forEach(v => { if (!active || !active.contains(v)) v.pause(); }); }
+  function targetIndex() {
+    let id; try { id = decodeURIComponent(location.hash.slice(1)); } catch { return 0; }
+    const target = document.getElementById(id);
+    const slide = target?.closest('.slide');
+    return slide ? slides.indexOf(slide) : 0;
+  }
+  function show(index, updateHash = true) {
+    const next = Math.max(0, Math.min(slides.length - 1, index));
+    pauseOutside(slides[next]);
+    const focus = document.activeElement;
+    if (focus?.closest('.slide') && !slides[next].contains(focus)) focus.blur();
+    current = next;
+    slides.forEach((slide,i) => {
+      slide.classList.toggle('active',i === current);
+      slide.setAttribute('aria-hidden',String(i !== current));
+      slide.inert = i !== current;
+    });
+    document.getElementById('page-label').textContent = `${String(current + 1).padStart(2,'0')} / ${slides.length}`;
+    document.getElementById('media-progress').style.width = `${(current + 1) / slides.length * 100}%`;
+    document.getElementById('previous').disabled = current === 0;
+    document.getElementById('next').disabled = current === slides.length-1;
+    document.getElementById('chapter').value = slides[current].dataset.sec;
+    document.title = `${current+1} · ${document.body.dataset.name}`;
+    if (updateHash) history.replaceState(null,'',`#${slides[current].id}`);
+  }
+  function fit() {
+    const cap = document.body.dataset.style === 'silver-keynote' ? 1 : Infinity;
+    stage.style.transform = `scale(${Math.min(innerWidth/1280,innerHeight/720,cap)})`;
+  }
+  document.getElementById('previous').addEventListener('click',()=>show(current-1));
+  document.getElementById('next').addEventListener('click',()=>show(current+1));
+  document.getElementById('chapter').addEventListener('change',e=>show(slides.findIndex(s=>s.dataset.sec === e.target.value)));
+  document.addEventListener('keydown',e=>{
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.target.closest(interactive)) return;
+    const actions = {ArrowRight:current+1,PageDown:current+1,' ':current+1,ArrowLeft:current-1,PageUp:current-1,Home:0,End:slides.length-1};
+    if (e.key in actions) { e.preventDefault(); show(actions[e.key]); }
+  });
+  stage.addEventListener('click',e=>{
+    if (e.target.closest(interactive) || window.getSelection()?.toString()) return;
+    const r=stage.getBoundingClientRect(); show(current + (e.clientX < r.left + r.width*.25 ? -1 : 1));
+  });
+  // Explicit internal links reveal the target slide without allowing canvas navigation.
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('a[href^="#"]'); if(!a) return;
+    const target=document.getElementById(a.getAttribute('href').slice(1));
+    const slide=target?.closest('.slide'); if(!slide) return;
+    e.preventDefault(); history.replaceState(null,'',a.getAttribute('href')); show(slides.indexOf(slide),false);
+    target.setAttribute('tabindex','-1'); target.focus({preventScroll:true});
+  });
+  videos.forEach(v=>{
+    const box=v.closest('[data-video-case]');
+    const state=box.querySelector('[data-video-state]');
+    const button=box.querySelector('[data-video-toggle]');
+    const fallback=box.querySelector('[data-video-fallback]');
+    const duration=box.querySelector('[data-duration]');
+    function status(text,label){if(state)state.textContent=text;if(button)button.textContent=label;}
+    function fail(){v.pause();v.hidden=true;if(fallback)fallback.hidden=false;status('视频不可用','不可播放');if(button)button.disabled=true;}
+    v.addEventListener('loadedmetadata',()=>{if(duration&&Number.isFinite(v.duration))duration.textContent=`${Math.round(v.duration)} 秒`;});
+    v.addEventListener('play',()=>{videos.forEach(other=>{if(other!==v)other.pause()});status('播放中','暂停');});
+    v.addEventListener('pause',()=>{if(!v.error)status(v.ended?'已结束':'已暂停','播放');});
+    v.addEventListener('ended',()=>status('已结束','重播'));
+    v.addEventListener('error',fail);
+    if(v.error)fail();
+    if(button)button.addEventListener('click',async()=>{if(v.paused){try{await v.play()}catch{status('播放未成功，请使用原生控件重试','重试');if(v.error)fail();}}else v.pause();});
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseOutside(null)});
+  window.addEventListener('hashchange',()=>show(targetIndex(),false));
+  window.addEventListener('resize',fit);
+  window.goToSlide=index=>show(index);
+  fit(); show(targetIndex(),false);
+})();
+</script></body></html>

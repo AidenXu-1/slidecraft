@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>资料工作台 · 概念提案</title>
+  <style>
+    @font-face {
+      font-family: 'DingTalk JinBuTi';
+      src: url('../fonts/DingTalk-JinBuTi.ttf') format('truetype');
+      font-style: normal;
+      font-weight: 100 900;
+      font-display: swap;
+    }
+
+    :root {
+      --bg: #fff8f1;
+      --surface: #fff0e3;
+      --surface-strong: #ffe5d1;
+      --ink: #2b211b;
+      --ink-dim: #6e584b;
+      --ink-faint: #7d685a;
+      --ink-ghost: rgba(43, 33, 27, 0.08);
+      --line: #e8d8ca;
+      --line-strong: #d8c1ae;
+      --accent-coral: #f05a38;
+      --accent-coral-text: #a83f24;
+      --accent-amber: #f4a641;
+      --accent-amber-text: #a45f00;
+      --accent-rose: #e56b8a;
+      --font-cn: 'DingTalk JinBuTi', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+      --font-en: 'DingTalk JinBuTi', -apple-system, BlinkMacSystemFont, sans-serif;
+      --ease-stage: cubic-bezier(0.22, 1, 0.36, 1);
+      --shadow-card: 0 26px 70px rgba(111, 64, 32, 0.10), 0 2px 12px rgba(111, 64, 32, 0.06);
+      --paper-texture-opacity: 0.78;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    body {
+      color: var(--ink);
+      background: #eadfd4;
+      font-family: var(--font-cn);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    .stage {
+      position: fixed;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      background: #eadfd4;
+    }
+
+    .deck {
+      position: relative;
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      overflow: hidden;
+      isolation: isolate;
+      background: var(--bg);
+      box-shadow: 0 40px 100px rgba(75, 48, 31, 0.18);
+    }
+
+    .deck::before,
+    .deck::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    .deck::before {
+      background:
+        radial-gradient(ellipse 58% 54% at 10% 10%, rgba(240, 90, 56, 0.12), transparent 64%),
+        radial-gradient(ellipse 60% 58% at 94% 88%, rgba(244, 166, 65, 0.15), transparent 66%);
+    }
+
+    .deck::after {
+      z-index: -1;
+      opacity: var(--paper-texture-opacity);
+      mix-blend-mode: multiply;
+      background: url('../textures/xuanzhi-paper-texture.png') center / cover no-repeat;
+      filter: contrast(1.12) saturate(0.74);
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 6.4% 6.8%;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 600ms var(--ease-stage);
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .slide-label {
+      position: absolute;
+      top: 5.6%;
+      left: 6.8%;
+      z-index: 6;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: var(--ink-faint);
+      font-size: clamp(10px, 0.82vw, 14px);
+      font-weight: 500;
+      letter-spacing: 0.16em;
+    }
+
+    .slide-label::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-coral);
+      box-shadow: 0 0 0 4px rgba(240, 90, 56, 0.10);
+    }
+
+    .meta-row {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex: 0 0 auto;
+      color: var(--ink-faint);
+      font: 600 clamp(10px, 0.82vw, 14px)/1 var(--font-en);
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+    }
+
+    .meta-cn { font-family: var(--font-cn); font-weight: 400; letter-spacing: 0.22em; }
+    .dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      margin: 0 0.7em;
+      border-radius: 50%;
+      vertical-align: middle;
+      background: var(--accent-coral);
+      box-shadow: 0 0 0 4px rgba(240, 90, 56, 0.10), 0 0 18px rgba(240, 90, 56, 0.26);
+    }
+
+    .slide-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      min-width: 0;
+      min-height: 0;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .eyebrow {
+      color: var(--accent-coral-text);
+      font: 700 clamp(11px, 0.88vw, 14px)/1 var(--font-en);
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      align-self: flex-start;
+      gap: 12px;
+      padding: 8px 18px;
+      border: 1px solid var(--line-strong);
+      border-radius: 999px;
+      color: var(--ink-dim);
+      background: rgba(255, 255, 255, 0.46);
+      font: 600 clamp(11px, 0.92vw, 15px)/1 var(--font-en);
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      box-shadow: 0 10px 28px rgba(111, 64, 32, 0.07);
+      backdrop-filter: blur(10px);
+    }
+
+    .pill::before {
+      content: '';
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent-coral), var(--accent-amber));
+      box-shadow: 0 0 0 4px rgba(244, 166, 65, 0.13);
+    }
+
+    .h-display {
+      margin: 2% 0 0;
+      color: rgba(43, 33, 27, 0.86);
+      font: 200 clamp(80px, 11vw, 200px)/0.9 var(--font-en);
+      letter-spacing: -0.05em;
+    }
+
+    .h-title {
+      margin: 2% 0 0;
+      max-width: 13ch;
+      font-size: clamp(42px, 5.35vw, 100px);
+      font-weight: 800;
+      line-height: 1.03;
+      letter-spacing: -0.032em;
+    }
+
+    .h-sub {
+      margin: 2.2% 0 0;
+      max-width: 41em;
+      color: var(--ink-dim);
+      font-size: clamp(15px, 1.32vw, 24px);
+      font-weight: 300;
+      line-height: 1.55;
+      letter-spacing: 0.02em;
+    }
+
+    .gradient {
+      color: transparent;
+      background: linear-gradient(135deg, #a83f24 0%, #ce5c20 52%, #a45f00 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .gradient-soft {
+      color: transparent;
+      background: linear-gradient(135deg, #b54a2d 0%, #d4672d 50%, #b66a0d 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .divider {
+      width: 72px;
+      height: 2px;
+      margin-top: 2.2%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-coral), var(--accent-amber), transparent);
+    }
+
+    .paper-bloom {
+      position: absolute;
+      z-index: 0;
+      top: -8%;
+      right: -10%;
+      width: 58%;
+      height: 116%;
+      overflow: hidden;
+      pointer-events: none;
+      background:
+        linear-gradient(108deg, transparent 0 20%, rgba(255, 229, 209, 0.08) 33%, rgba(244, 166, 65, 0.16) 67%, rgba(240, 90, 56, 0.18) 100%),
+        radial-gradient(ellipse 78% 112% at 104% 46%, rgba(255, 220, 167, 0.58) 0%, rgba(244, 166, 65, 0.26) 42%, rgba(240, 90, 56, 0.08) 66%, transparent 78%);
+      opacity: 0.86;
+      filter: blur(5px) saturate(0.82);
+      mix-blend-mode: multiply;
+    }
+
+    .paper-bloom::before,
+    .paper-bloom::after {
+      content: '';
+      position: absolute;
+      top: -8%;
+      bottom: -8%;
+      width: 1px;
+      background: linear-gradient(180deg, transparent 0%, rgba(168, 63, 36, 0.14) 24%, rgba(168, 63, 36, 0.08) 78%, transparent 100%);
+      transform: rotate(2deg);
+    }
+
+    .paper-bloom::before { left: 34%; }
+    .paper-bloom::after { left: 42%; opacity: 0.45; transform: rotate(-1deg); }
+
+    .two-col {
+      width: 100%;
+      min-width: 0;
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      align-items: center;
+      gap: 7%;
+    }
+
+    .cover .slide-content { max-width: 58%; }
+    .cover .h-title { max-width: 9ch; font-size: clamp(64px, 7.2vw, 134px); }
+    .thesis-layout {
+      display: grid;
+      grid-template-columns: minmax(150px, 0.48fr) 1px minmax(0, 1.32fr) minmax(150px, 0.52fr);
+      align-items: center;
+      gap: clamp(28px, 4vw, 76px);
+    }
+
+    .thesis-index {
+      color: rgba(43, 33, 27, 0.10);
+      font: 200 clamp(150px, 18vw, 330px)/0.74 var(--font-en);
+      letter-spacing: -0.08em;
+    }
+
+    .thesis-rule {
+      width: 1px;
+      height: min(50vh, 390px);
+      background: linear-gradient(180deg, transparent, rgba(168, 63, 36, 0.34) 28%, rgba(244, 166, 65, 0.28) 72%, transparent);
+    }
+
+    .thesis-copy .h-title { max-width: 9ch; margin-top: 3.4%; font-size: clamp(56px, 6.8vw, 122px); }
+    .thesis-copy .h-sub { max-width: 28em; }
+    .thesis-notes { border-top: 1px solid var(--line-strong); }
+    .thesis-notes span {
+      display: flex;
+      justify-content: space-between;
+      padding: clamp(13px, 1.2vw, 20px) 0;
+      border-bottom: 1px solid var(--line);
+      color: var(--ink-dim);
+      font-size: clamp(12px, 0.95vw, 16px);
+      letter-spacing: 0.08em;
+    }
+
+    .thesis-notes span::after { color: var(--accent-coral-text); content: '—'; }
+
+    .palette-head {
+      display: flex;
+      align-items: end;
+      justify-content: flex-start;
+      margin-bottom: 2.8%;
+    }
+
+    .palette-head .h-title { max-width: 9ch; margin-top: 0; }
+    .palette-note { max-width: 24em; color: var(--ink-dim); font-size: clamp(13px, 1.05vw, 18px); line-height: 1.6; }
+    .swatch-grid { display: grid; grid-template-columns: 1.45fr 1fr 1fr 1fr 1fr; gap: clamp(10px, 1.15vw, 20px); }
+    .swatch {
+      position: relative;
+      min-height: clamp(170px, 17vw, 290px);
+      padding: clamp(16px, 1.5vw, 26px);
+      border: 1px solid rgba(43,33,27,0.08);
+      border-radius: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 18px 46px rgba(92, 56, 34, 0.08);
+    }
+
+    .swatch .num { color: currentColor; opacity: .62; font: 400 clamp(11px, .9vw, 14px)/1 var(--font-en); letter-spacing: .16em; }
+    .swatch strong { font-size: clamp(17px, 1.45vw, 26px); }
+    .swatch code { margin-top: 7px; font: 600 clamp(11px, .9vw, 14px)/1 var(--font-en); letter-spacing: .06em; }
+    .swatch.bg { color: var(--ink); background: var(--bg); border-color: var(--line-strong); }
+    .swatch.ink { color: var(--bg); background: var(--ink); }
+    .swatch.coral { color: #fff8f1; background: var(--accent-coral); }
+    .swatch.amber { color: #2b211b; background: var(--accent-amber); }
+    .swatch.rose { color: #fff8f1; background: var(--accent-rose); }
+
+    .editorial-list { min-width: 0; border-top: 1px solid var(--line-strong); }
+    .editorial-row {
+      display: grid;
+      grid-template-columns: clamp(50px, 4.6vw, 82px) minmax(0, 1fr) auto;
+      align-items: center;
+      gap: clamp(16px, 1.7vw, 30px);
+      min-height: clamp(78px, 7.2vw, 124px);
+      padding: clamp(12px, 1.2vw, 20px) clamp(4px, 0.4vw, 8px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .editorial-row.featured {
+      margin-left: clamp(-22px, -1.5vw, -10px);
+      padding-left: clamp(18px, 1.6vw, 28px);
+      border-left: 3px solid var(--accent-coral);
+      background: linear-gradient(90deg, rgba(255, 229, 209, 0.70), rgba(255, 255, 255, 0.20) 72%, transparent);
+    }
+
+    .row-num { color: var(--accent-coral-text); font: 300 clamp(24px, 2.4vw, 42px)/1 var(--font-en); letter-spacing: -0.04em; }
+    .editorial-row h3 { margin: 0; font-size: clamp(19px, 1.5vw, 28px); }
+    .editorial-row p { margin: 5px 0 0; color: var(--ink-dim); font-size: clamp(11px, .9vw, 15px); font-weight: 300; }
+    .row-role { color: var(--ink-faint); font: 600 clamp(9px, .68vw, 11px)/1 var(--font-en); letter-spacing: .18em; text-transform: uppercase; }
+
+    .step-flow {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      align-items: start;
+      margin-top: clamp(36px, 4vw, 68px);
+    }
+
+    .step-item {
+      position: relative;
+      min-height: clamp(145px, 15vw, 245px);
+      padding: clamp(18px, 1.8vw, 30px) clamp(16px, 1.7vw, 28px) 0;
+      border-top: 2px solid var(--line-strong);
+    }
+
+    .step-item:nth-child(1) { margin-top: clamp(66px, 6vw, 110px); border-top-color: rgba(168, 63, 36, 0.34); }
+    .step-item:nth-child(2) { margin-top: clamp(44px, 4vw, 74px); border-top-color: rgba(206, 92, 32, 0.42); }
+    .step-item:nth-child(3) { margin-top: clamp(22px, 2vw, 38px); border-top-color: rgba(244, 166, 65, 0.58); }
+    .step-item:nth-child(4) { border-top-color: rgba(229, 107, 138, 0.46); }
+    .step-item + .step-item { border-left: 1px solid rgba(168, 63, 36, 0.15); }
+    .step-mark { display: block; color: var(--accent-coral-text); font: 300 clamp(25px, 2.5vw, 44px)/1 var(--font-en); letter-spacing: -0.04em; }
+    .step-item h3 { margin: clamp(28px, 2.8vw, 48px) 0 0; font-size: clamp(18px, 1.45vw, 26px); }
+    .step-item p { max-width: 14em; margin: 7px 0 0; color: var(--ink-dim); font-size: clamp(11px, .86vw, 14px); line-height: 1.5; }
+
+    .closing .paper-bloom { top: -16%; right: -13%; height: 126%; opacity: .70; transform: scaleX(-1); }
+    .closing .h-title { max-width: 14ch; }
+
+    .anim { opacity: 0; transform: translateY(22px); }
+    .slide.active .anim { animation: fadeUp 900ms var(--ease-stage) forwards; }
+    .slide.active .anim:nth-child(1) { animation-delay: 100ms; }
+    .slide.active .anim:nth-child(2) { animation-delay: 220ms; }
+    .slide.active .anim:nth-child(3) { animation-delay: 340ms; }
+    .slide.active .anim:nth-child(4) { animation-delay: 460ms; }
+    .slide.active .anim:nth-child(5) { animation-delay: 580ms; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(22px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .deck-ui {
+      position: absolute;
+      left: 50%;
+      bottom: 2.4%;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      transform: translateX(-50%);
+      color: var(--ink-faint);
+      font: 600 clamp(9px, .72vw, 12px)/1 var(--font-en);
+      letter-spacing: .12em;
+    }
+
+    .progress { width: clamp(64px, 4.7vw, 90px); height: 3px; overflow: hidden; border-radius: 999px; background: rgba(43,33,27,.12); }
+    .progress > span { display: block; width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--accent-coral), var(--accent-amber)); transition: width 300ms var(--ease-stage); }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-delay: 0ms !important; }
+      .anim { opacity: 1; transform: none; }
+    }
+
+    @media print {
+      html, body { width: auto; height: auto; overflow: visible; background: #fff; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+      .stage { position: static; display: block; }
+      .deck { width: 100vw; height: auto; overflow: visible; box-shadow: none; }
+      .slide { position: relative; width: 100vw; height: 56.25vw; opacity: 1; visibility: visible; pointer-events: auto; break-after: page; }
+      .deck-ui { display: none; }
+      .anim { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage" aria-label="资料工作台 HTML 概念提案">
+    <div class="deck" id="deck">
+      <section class="slide cover active" id="slide-01" data-slide="1" data-layout="cover" aria-hidden="false">
+        <div class="slide-label">资料工作台</div>
+        <div class="paper-bloom anim" aria-hidden="true"></div>
+        <div class="slide-content">
+          <h1 class="h-title anim">让资料<br>回到<span class="gradient">来处</span></h1>
+          <div class="divider anim"></div>
+          <p class="h-sub anim">连接收集与复核 让每份内容都有依据</p>
+        </div>
+      </section>
+
+      <section class="slide" id="slide-02" data-slide="2" data-layout="thesis" aria-hidden="true">
+        <div class="slide-label">复核</div>
+        <div class="slide-content thesis-layout">
+          <div class="thesis-index anim" aria-hidden="true">02</div>
+          <div class="thesis-rule anim" aria-hidden="true"></div>
+          <div class="thesis-copy">
+            <div class="eyebrow anim">核对之后再使用</div>
+            <h2 class="h-title anim">资料<br><span class="gradient">需要复核</span></h2>
+            <p class="h-sub anim">确认原文与定位 再把事实写进交付内容</p>
+          </div>
+          <div class="thesis-notes anim" aria-label="复核所需信息">
+            <span>原文</span><span>定位</span><span>状态</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" id="slide-03" data-slide="3" data-layout="palette" aria-hidden="true">
+        <div class="slide-label">档案</div>
+        <div class="slide-content">
+          <div class="palette-head">
+            <div>
+              <h2 class="h-title anim">资料<br><span class="gradient">分门别类</span></h2>
+            </div>
+          </div>
+          <div class="swatch-grid anim">
+            <article class="swatch bg"><span class="num">01</span><div><strong>文章</strong><br><code>保留原文</code></div></article>
+            <article class="swatch ink"><span class="num">02</span><div><strong>图片</strong><br><code>记录作者</code></div></article>
+            <article class="swatch coral"><span class="num">03</span><div><strong>视频</strong><br><code>标记时间</code></div></article>
+            <article class="swatch amber"><span class="num">04</span><div><strong>数据</strong><br><code>写清口径</code></div></article>
+            <article class="swatch rose"><span class="num">05</span><div><strong>笔记</strong><br><code>关联主题</code></div></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" id="slide-04" data-slide="4" data-layout="editorial-list" aria-hidden="true">
+        <div class="slide-label">交付</div>
+        <div class="slide-content two-col">
+          <div>
+            <h2 class="h-title anim">正文<br>需要有<span class="gradient">依据</span></h2>
+            <p class="h-sub anim">把正文 引用 附件和待确认项一起交给读者</p>
+          </div>
+          <div class="editorial-list">
+            <article class="editorial-row featured anim"><span class="row-num">01</span><div><h3>正文</h3><p>说明判断及其成立的理由</p></div><span class="row-role">Text</span></article>
+            <article class="editorial-row anim"><span class="row-num">02</span><div><h3>引用</h3><p>关键事实能回到原始材料</p></div><span class="row-role">Source</span></article>
+            <article class="editorial-row anim"><span class="row-num">03</span><div><h3>附件</h3><p>完整文件留给读者继续查看</p></div><span class="row-role">Files</span></article>
+            <article class="editorial-row anim"><span class="row-num">04</span><div><h3>边界</h3><p>记录哪些问题还需要确认</p></div><span class="row-role">Scope</span></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide" id="slide-05" data-slide="5" data-layout="stepped-flow" aria-hidden="true">
+        <div class="slide-label">流程</div>
+        <div class="slide-content">
+          <h2 class="h-title anim">让资料<br><span class="gradient-soft">一步步前进</span></h2>
+          <div class="step-flow anim">
+            <article class="step-item"><span class="step-mark">01</span><h3>收集</h3><p>保留材料与原始出处</p></article>
+            <article class="step-item"><span class="step-mark">02</span><h3>复核</h3><p>确认关键事实与定位</p></article>
+            <article class="step-item"><span class="step-mark">03</span><h3>整理</h3><p>按主题组织正文与引用</p></article>
+            <article class="step-item"><span class="step-mark">04</span><h3>交付</h3><p>把内容和完整依据带走</p></article>
+          </div>
+        </div>
+      </section>
+
+      <section class="slide closing" id="slide-06" data-slide="6" data-layout="closing" aria-hidden="true">
+        <div class="slide-label">收尾</div>
+        <div class="paper-bloom anim" aria-hidden="true"></div>
+        <div class="slide-content">
+          <h2 class="h-title anim">让内容<br>始终<span class="gradient">有来处</span></h2>
+          <div class="divider anim"></div>
+          <p class="h-sub anim">选一个主题 完成一次可追溯的交付</p>
+        </div>
+      </section>
+
+      <div class="deck-ui" aria-live="polite">
+        <span id="page-label">01 / 06</span>
+        <span class="progress" aria-hidden="true"><span id="progress-bar"></span></span>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      const slides = [...document.querySelectorAll('.slide')];
+      const pageLabel = document.getElementById('page-label');
+      const progressBar = document.getElementById('progress-bar');
+      let current = 0;
+
+      const indexFromHash = () => {
+        const match = location.hash.match(/^#slide-(\d{2})$/);
+        if (!match) return 0;
+        return Math.min(slides.length - 1, Math.max(0, Number(match[1]) - 1));
+      };
+
+      const show = (index, updateHash = true) => {
+        current = Math.min(slides.length - 1, Math.max(0, index));
+        slides.forEach((slide, slideIndex) => {
+          const active = slideIndex === current;
+          slide.classList.toggle('active', active);
+          slide.setAttribute('aria-hidden', String(!active));
+          slide.inert = !active;
+          if (!active) slide.querySelectorAll('video, audio').forEach(media => media.pause());
+        });
+        const page = String(current + 1).padStart(2, '0');
+        const total = String(slides.length).padStart(2, '0');
+        pageLabel.textContent = `${page} / ${total}`;
+        progressBar.style.width = `${((current + 1) / slides.length) * 100}%`;
+        document.title = `${slides[current].id} · 资料工作台`;
+        if (updateHash) history.replaceState(null, '', `#slide-${page}`);
+      };
+
+      document.addEventListener('keydown', (event) => {
+        if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.target.closest('a, button, input, textarea, select, video, audio, summary, [contenteditable], [role="button"], [data-no-nav]')) return;
+        if (['ArrowRight', 'PageDown', ' '].includes(event.key)) { event.preventDefault(); show(current + 1); }
+        if (['ArrowLeft', 'PageUp'].includes(event.key)) { event.preventDefault(); show(current - 1); }
+        if (event.key === 'Home') { event.preventDefault(); show(0); }
+        if (event.key === 'End') { event.preventDefault(); show(slides.length - 1); }
+      });
+
+      document.getElementById('deck').addEventListener('click', (event) => {
+        if (event.target.closest('a, button, input, textarea, select, video, audio, summary, [contenteditable], [role="button"], [data-no-nav], .deck-ui')) return;
+        const rect = event.currentTarget.getBoundingClientRect();
+        show(current + (event.clientX - rect.left < rect.width * .25 ? -1 : 1));
+      });
+
+      document.addEventListener('visibilitychange', () => { if (document.hidden) document.querySelectorAll('video, audio').forEach(media => media.pause()); });
+      window.addEventListener('hashchange', () => show(indexFromHash(), false));
+      show(indexFromHash(), !location.hash);
+    })();
+  </script>
+</body>
+</html>
