@@ -1,101 +1,107 @@
-# HTML Deck Studio
+<h1 align="center">HTML Deck Studio</h1>
 
-把内容做成可双击打开、可翻页、可交付的 16:9 HTML 演示。内置三套视觉风格、80 页可复用模板，以及选页生成和成品检查工具。
+<p align="center"><strong>把你的内容，做成能直接演示的 HTML。</strong></p>
 
-> 适用于 Codex 等支持 Agent Skills 的 AI 工具。它生成可离线打开的 HTML 演示，不是 PPTX 模板包。
+<p align="center">三套视觉风格 · 80 页可复用模板 · 16:9 演示</p>
 
-## 它能做什么
+<p align="center">
+  <a href="https://github.com/AidenXu-1/html-deck-studio/releases/latest"><strong>下载 Skill</strong></a>　·　
+  <a href="#开始使用">开始使用</a>　·　
+  <a href="#进阶工具">进阶工具</a>
+</p>
 
-- 从内容规划到完整 HTML 演示。
-- 支持图片、多图、视频、图表、表格和引用。
-- 从模板中只取需要的页面，自动带上关联资源并重新编号。
-- 检查页面结构、本地资源、风格标记和媒体回退。
-- 按需读取规则，制作一套风格时不加载另外两套。
+## 三套风格模板
 
-## 三套风格
+<table>
+<tr>
+  <th align="center" width="33%">暗调科技风</th>
+  <th align="center" width="33%">暖调宣纸风</th>
+  <th align="center" width="33%">苹果极简风</th>
+</tr>
+<tr>
+  <td align="center"><a href="docs/readme/midnight-content.png"><img src="docs/readme/midnight-content.png" alt="暗调科技风内容页：概念工作台主图与两处局部细节组合排版" width="280"></a></td>
+  <td align="center"><a href="docs/readme/daybreak-content.png"><img src="docs/readme/daybreak-content.png" alt="暖调宣纸风内容页：观察、收集、比较三张图片呈阶梯式排列" width="280"></a></td>
+  <td align="center"><a href="docs/readme/silver-content.png"><img src="docs/readme/silver-content.png" alt="苹果极简风内容页：横向条形图配数据解读，使用模板演示数据" width="280"></a></td>
+</tr>
+<tr>
+  <td align="center">产品发布 · 科技主题</td>
+  <td align="center">品牌故事 · 人文分享</td>
+  <td align="center">课程讲解 · 商业分析</td>
+</tr>
+</table>
 
-| 风格 | ID | 适合的内容 |
-| --- | --- | --- |
-| 暗调科技风 | `midnight-launch` | AI、科技产品、发布会、数据叙事 |
-| 暖调宣纸风 | `daybreak-launch` | 人文、教育、品牌故事、中式美学 |
-| 苹果极简风 | `silver-keynote` | 产品介绍、商业演示、极简发布会 |
+## 从内容到演示
 
-## 安装
+把主题、文稿和已有素材交给 AI，先选风格，再规划每页内容，完成可在浏览器中翻页的演示。
 
-1. 在 [Releases](https://github.com/AidenXu-1/html-deck-studio/releases/latest) 下载作者上传的 `html-deck-studio-v1.0.0.zip`。
-2. 解压后保留完整的 `html-deck-studio` 文件夹。
-3. 把该文件夹放入你的 Agent Skills 目录。Codex 默认位置为 `~/.codex/skills/`。
-4. 新建一个任务，请 AI 使用 `html-deck-studio` 制作演示。
+| 你提供 | 你得到 |
+| --- | --- |
+| 主题或文稿、观众与用途；有图片、视频或数据时一起提供 | 一个完整演示文件夹，包含 `index.html` 和所需素材，可离线打开，也可继续修改 |
 
-请下载 Release 中的专用 ZIP，不要使用 GitHub 自动生成的 `Source code` 压缩包。
+- **内容各有位置**：标题、图片、多图、视频、图表、表格与引用，都有可复用版式。
+- **只取需要的页面**：按页选取模板，带上关联资源并重新编号。
+- **交付前检查**：检查结构和资源，再在浏览器逐页查看画面与翻页效果。
 
-## 怎么使用
+## 开始使用
 
-直接告诉 AI 你的主题、观众和用途。新演示会先让你选择风格，确认后再规划和制作。
+适用于支持 Agent Skills、能够读写本地文件和执行命令的 AI 工具。内置脚本需要 Python 3。
+
+### 1. 安装 Skill
+
+从 [最新发布页](https://github.com/AidenXu-1/html-deck-studio/releases/latest) 下载 **`html-deck-studio-v1.0.0.zip`**，解压后把完整的 `html-deck-studio` 文件夹放入你的 Agent Skills 目录。
+
+Codex 默认目录为 `~/.codex/skills/`，安装后的入口应为：
 
 ```text
-选风格 → 规划每页的一个核心判断 → 取需要的模板页
-       → 替换内容和素材 → 检查文件 → 在浏览器逐页验收
+~/.codex/skills/html-deck-studio/SKILL.md
 ```
 
-示例请求：
+### 2. 提供内容与用途
+
+新建一个任务，附上材料，再告诉 AI：
 
 ```text
-使用 html-deck-studio，把这份产品介绍做成 12 页中文 HTML 演示。
-观众是初次了解产品的客户，用于 15 分钟现场讲解。
+使用 html-deck-studio，
+把附件的产品介绍做成 12 页中文演示。
+观众：初次了解产品的客户。
+用途：15 分钟现场讲解。
+请先让我选择风格，完成后交付 HTML。
+保存到当前项目的 presentation 文件夹。
 ```
 
-## 页面模板工具
+### 3. 选风格，查看成品
 
-以下命令在本 Skill 目录内运行。
+AI 会先让你选择风格，确认后规划与制作。已经明确指定风格时直接采用；修改旧稿默认沿用原风格。
+
+完成后，双击交付文件夹中的 `index.html`，用 **← / → / 空格**翻页。检查文字、图片和视频后，把整个文件夹一起交付。
+
+> 当前交付格式为 HTML 演示文件夹。若需要 PPTX，不保证转换后保留全部效果。
+
+## 进阶工具
+
+<details>
+<summary>查看页面目录、选页生成与检查命令</summary>
+
+以下命令在 Skill 文件夹中运行。三套风格 ID 分别为 `midnight-launch`、`daybreak-launch`、`silver-keynote`。
 
 ```bash
-# 只看某套风格的页面目录
+# 查看页面目录
 python3 scripts/scaffold_deck.py --style midnight-launch --list
 
-# 查看指定媒体页
+# 查看指定媒体页的内容
 python3 scripts/scaffold_deck.py --style midnight-launch --kind media --pages 3,12-13 --inspect
 
-# 生成指定页面
+# 生成选中的页面，替换为你的实际输出路径
 python3 scripts/scaffold_deck.py --style midnight-launch --kind media --pages 3,12-13 --output /absolute/output
 
-# 检查成品
+# 检查演示文件
 python3 scripts/validate_deck.py /absolute/output/index.html --style midnight-launch
 ```
 
-## 包里有什么
+`--kind story` 选择基础叙事页，`--kind media` 选择媒体页。输出文件夹已有内容时，工具会停止，避免意外覆盖。
 
-```text
-html-deck-studio/
-├── SKILL.md              使用入口和工作顺序
-├── agents/               显示名称与简介
-├── references/           通用规范、媒体规范和三套风格
-├── assets/templates/     六份 HTML 模板，共 80 页
-├── assets/media/         模板使用的本地素材
-├── assets/fonts/         本地字体
-├── assets/textures/      风格纹理
-└── scripts/              查看、生成和检查工具
-```
+</details>
 
-Release 安装包保留 38 个运行文件，不包含本地开发记录、测试过程和备份。
-
-## 使用边界
-
-- 模板里的提案文字、演示数据和样例素材需要替换，不应当成用户事实。
-- 自动检查能发现结构和资源问题，无法代替人在浏览器里逐页看效果。
-- 替换长文、数据或素材后，需要重新检查溢出、引用、字体和媒体播放。
-- 当前输出为 HTML 文件夹，不保证直接转换成 PPTX 后保留全部效果。
-
-## 当前版本
-
-`v1.0.0` 是首个公开版。安装包在独立临时目录中通过 12 种完整或选页生成检查，包内 38 个文件与当前运行版逐一匹配。
-
-SHA-256：
-
-```text
-4e1da69859d99e6d0f70a5874b84edee1914089215086be7b724a90750d8429d
-```
-
-## 许可证
+[风格选择说明](references/style-registry.md) · [制作与验收规范](references/production.md) · [媒体与引用规范](references/media-evidence.md) · [问题反馈](https://github.com/AidenXu-1/html-deck-studio/issues)
 
 [MIT License](LICENSE) © 2026 AidenXu-1
