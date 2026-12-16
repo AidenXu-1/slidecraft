@@ -1,0 +1,55 @@
+.media-content .adaptive-head h1[data-title-face="houzun"] {
+  font-family: "White Display", var(--title);
+  font-weight: 400;
+  letter-spacing: .062em;
+}
+
+.media-with-title-note {
+  grid-template-areas: "art copy" "art .";
+  grid-template-rows: auto auto;
+  align-content: center;
+  align-items: stretch;
+  row-gap: 0;
+}
+
+.media-with-title-note[data-image-side="右"] {
+  grid-template-areas: "copy art" ". art";
+}
+
+.media-with-title-note .media-grid,
+.media-with-title-note .media-grid figure {
+  display: grid;
+  grid-template-rows: subgrid;
+  align-items: stretch;
+  row-gap: 0;
+}
+
+.media-with-title-note .media-grid figure {grid-row: 1 / -1;}
+.media-with-title-note .media-window {align-self: end;}
+.media-with-title-note .media-text {justify-content: flex-end; gap: 62px;}
+
+.media-title-lockup {
+  display: flex;
+  flex-direction: column;
+}
+
+.media-text .media-title-lockup h1 {font-size: 112px; line-height: 1.12;}
+.media-text .media-title-lockup h1[data-length="medium"] {font-size: 98px;}
+.media-text .media-title-lockup h1[data-length="long"] {font-size: 82px;}
+
+.media-title-lockup .media-script-note {
+  align-self: flex-start;
+  width: max-content;
+  max-width: 100%;
+  margin-top: 8px;
+  color: var(--accent);
+  font: 400 60px/1.04 var(--script);
+}
+
+.media-with-notes[data-copy-spacing="wide"][data-image-side="左"] .media-text {
+  margin-inline-start: 44px;
+}
+
+.media-with-notes[data-copy-spacing="wide"][data-image-side="右"] .media-text {
+  margin-inline-end: 44px;
+}

@@ -1,0 +1,49 @@
+.film-layout[data-playlist-design="single"] {
+  inset: 62px 120px;
+  gap: 38px;
+}
+.film-layout[data-playlist-design="single"]:not([data-portrait]) .film-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0 24px;
+}
+.film-layout[data-playlist-design="single"] .title-writer-note {
+  margin: 0;
+  font-size: 72px;
+}
+.film-row[data-count="1"] .film-play {width: 104px}
+.film-row[data-count="1"] .film-note {
+  grid-column: 1;
+  color: #434446;
+  font-size: 36px;
+}
+.film-layout[data-portrait] {
+  flex-direction: row;
+  align-items: center;
+  gap: 130px;
+}
+.film-layout[data-portrait] .film-heading {
+  text-align: left;
+  width: 730px;
+  flex-shrink: 1;
+}
+.film-layout[data-portrait] .film-heading h1 {font-size: 104px}
+.film-layout[data-portrait] .film-heading h1[data-compact-title] {font-size: 80px}
+.film-layout[data-portrait] .film-heading .title-writer-note {margin-top: 18px; font-size: 82px}
+.film-layout[data-portrait] .film-heading .film-note {font-size: 38px; margin-top: 64px}
+.film-layout[data-portrait] .film-choice {position: relative}
+.film-layout[data-portrait] .film-caption {
+  position: absolute;
+  bottom: 24px;
+  right: 24px;
+  margin: 0;
+  display: block;
+}
+.film-layout[data-portrait] time:not(:empty) {
+  padding: 2px 12px 4px;
+  background: #161616a6;
+  border-radius: 5px;
+  color: white;
+}

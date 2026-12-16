@@ -1,0 +1,12 @@
+.value-table[data-header-color="gold"] thead th {
+  background: var(--chapter-gold);
+  border-inline-start-color: #61491033;
+  color: #292417;
+  font-weight: 680;
+}
+.value-table[data-header-color="gold"] .table-unit {color: #44351e}
+.value-table[data-header-color="gold"] thead .column-focus {
+  color: #632c30;
+  font-weight: 770;
+}
+.value-table[data-header-color="gold"] thead .column-focus .table-unit {color: inherit}

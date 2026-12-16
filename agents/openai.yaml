@@ -1,8 +1,0 @@
-interface:
-  display_name: "HTML 演示工坊"
-  short_description: "先主动选择风格，再制作并逐页验收 HTML 演示"
-  brand_color: "#6E8CFF"
-  default_prompt: "Use $html-deck-studio to turn my content into an HTML presentation, starting by asking me to choose a visual style."
-
-policy:
-  allow_implicit_invocation: true

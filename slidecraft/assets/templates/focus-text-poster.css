@@ -1,0 +1,46 @@
+.chapter-break .chapter-lockup.focus-text-poster {
+  width: min(1392px, 86%);
+  text-align: left;
+}
+
+.focus-text-copy {
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+}
+
+.chapter-break .focus-text-poster h1 {
+  font-size: 224px;
+  line-height: 1.05;
+  white-space: normal;
+}
+
+.focus-text-poster .focus-title-line {
+  display: block;
+  width: max-content;
+  white-space: nowrap;
+}
+.focus-text-poster .focus-title-line + .focus-title-line {
+  margin-block-start: .09em;
+}
+
+.focus-text-poster .chapter-highlight {
+  color: var(--accent);
+  background: linear-gradient(transparent 76%, #e5bd3426 76% 92%, transparent 92%);
+}
+
+.chapter-break .focus-text-poster .chapter-teaser {
+  margin-block-start: 56px;
+  max-width: 1120px;
+  font-size: 35px;
+  line-height: 1.5;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.chapter-break .focus-text-poster .chapter-teaser.is-script {
+  margin: 46px 0 0;
+  font: 400 82px/1.12 var(--script);
+  color: var(--accent);
+  text-align: left;
+}

@@ -1,0 +1,122 @@
+
+:root {
+  --chapter-gold: #e5bd34;
+  --chapter-gold-ink: #85651f;
+}
+
+/* Chapter pages pause the narrative without changing the slide's canvas. */
+.chapter-break.active, .chapter-break.leaving {
+  display: grid;
+  place-items: center;
+}
+.chapter-break .chapter-lockup {
+  width: min(1350px, 80%);
+  text-align: center;
+}
+.chapter-break .chapter-ordinal {
+  color: var(--secondary);
+  font-size: 30px;
+  line-height: 1.4;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .12em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+  margin-bottom: 32px;
+}
+.chapter-ordinal::before, .chapter-ordinal::after {
+  content: "";
+  width: 32px;
+  height: 1px;
+  background: currentColor;
+  opacity: .6;
+}
+.chapter-break .numeric-ordinal {
+  display: block;
+  width: max-content;
+  margin: 0 auto -128px;
+  font: 750 450px/.92 var(--body);
+  font-variant-numeric: lining-nums proportional-nums;
+  letter-spacing: -.055em;
+  color: #d8af1c;
+}
+@supports (background-clip: text) {
+  .chapter-break .numeric-ordinal {
+    background: linear-gradient(
+      180deg, var(--chapter-gold) 20%, #e5bd3452 53%, #e5bd342e 73%, #e5bd3400 100%
+    );
+    background-clip: text;
+    color: transparent;
+  }
+}
+.numeric-ordinal::before, .numeric-ordinal::after {content: none}
+@media print, (forced-colors: active) {
+  .chapter-break .numeric-ordinal {background: none; color: #ad870b; margin-bottom: -24px}
+}
+.chapter-break h1 {
+  font-family: "White Display", var(--title);
+  font-size: 150px;
+  line-height: 1.16;
+  font-weight: 400;
+  letter-spacing: .05em;
+  padding-inline-start: .05em;
+  text-wrap: balance;
+}
+.chapter-break .chapter-teaser {
+  font-size: 31px;
+  line-height: 1.6;
+  margin-top: 36px;
+  color: var(--secondary);
+}
+.chapter-break .chapter-lockup.is-numbered {
+  width: min(1620px, 86%);
+  padding-bottom: 120px;
+  isolation: isolate;
+}
+.chapter-break .is-numbered h1 {
+  position: relative;
+  z-index: 1;
+  font-family: var(--title);
+  font-weight: 850;
+  font-size: 206px;
+  line-height: 1.09;
+  letter-spacing: -.025em;
+  padding-inline-start: 0;
+}
+.chapter-break .is-numbered h1[data-length="medium"] {font-size: 145px}
+.chapter-break .is-numbered h1[data-length="long"] {font-size: 112px}
+.chapter-break .is-numbered h1[data-title-face="houzun"] {
+  font-family: "White Display", var(--title);
+  font-weight: 400;
+  letter-spacing: .062em;
+  padding-inline-start: .062em;
+}
+.chapter-break .is-numbered:has(> h1[data-title-face="houzun"]) .numeric-ordinal {
+  letter-spacing: -.018em;
+  translate: .018em 0;
+}
+.chapter-break .is-numbered .chapter-highlight {color: #dcb61e}
+.chapter-break .is-numbered .chapter-teaser {
+  margin: 38px auto 0;
+  font-size: 53px;
+  line-height: 1.34;
+  font-weight: 600;
+  color: var(--ink);
+  max-width: 1250px;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.chapter-break .chapter-teaser.is-script {
+  margin: 14px auto 0;
+  max-width: 1250px;
+  font: 400 104px/1.05 var(--script);
+  color: var(--chapter-gold-ink);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+@media print {
+  .chapter-break.slide {display: grid!important}
+}

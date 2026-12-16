@@ -1,0 +1,42 @@
+/* Full-size coordinates keep the title and all stops still when the focus changes. */
+.slide.project-milestones:has([data-flow]) {padding:0!important}
+[data-flow] {position:absolute;inset:0;--heading-height:400px}
+[data-flow="steps"] {--heading-height:570px}
+[data-flow="loop"] {--heading-height:300px}
+[data-flow="branch"]:has(.act:nth-of-type(4)) {--heading-height:350px}
+[data-flow] .adaptive-head {
+  position:absolute;inset:0 115px auto;height:var(--heading-height);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center
+}
+[data-flow] .adaptive-head h1 {font:840 90px/1.17 var(--title);letter-spacing:-.022em;text-wrap:balance}
+[data-flow] .adaptive-head h1[data-length="medium"] {font-size:80px}
+[data-flow] .adaptive-head h1[data-length="long"] {font-size:67px}
+[data-flow] .adaptive-head:has(p) h1 {font-size:68px}
+[data-flow] .adaptive-head p {font-size:29px;max-width:1550px;text-wrap:balance}
+[data-flow="loop"] .adaptive-head:has(p) {height:260px}
+[data-flow="loop"] .adaptive-head:has(p) h1 {font-size:58px}
+[data-flow] svg {position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none;user-select:none}
+[data-flow] text {fill:var(--ink);font:720 54px var(--body);transition:fill .22s ease}
+[data-flow] .number {font:400 206px "Times New Roman",Times,serif;fill:#515256;font-variant-numeric:lining-nums tabular-nums}
+[data-flow] .condition,[data-flow] .detail {font-size:48px;font-weight:550;fill:var(--secondary)}
+[data-flow] .origin,[data-flow] .origin-note {fill:white;font-size:52px}
+[data-flow] .origin-note {font-weight:440}
+[data-flow] .goal {font:400 88px "White Display",serif;letter-spacing:.055em}
+[data-flow] :is(.route,.head,.hitpath) {
+  stroke-linejoin:round;stroke-linecap:round;fill:none;stroke:#a0a2a7;stroke-width:4
+}
+[data-flow] .head {stroke-width:4.5;transition:stroke .2s ease .06s}
+[data-flow] .route.red {
+  stroke:var(--accent);stroke-width:5;stroke-dasharray:1;stroke-dashoffset:1;
+  transition:stroke-dashoffset .33s cubic-bezier(.22,.68,.23,1)
+}
+[data-flow] .pin {fill:#888b91;transition:fill .2s ease}
+[data-flow] .act {pointer-events:visiblePainted;cursor:pointer;touch-action:manipulation;outline:0}
+[data-flow] .hit {fill:transparent;stroke:transparent;stroke-width:3}
+[data-flow] .hitpath {stroke:transparent;stroke-width:48}
+[data-flow] .act:focus-visible .hit {stroke:var(--accent);stroke-dasharray:6 9}
+@media(hover:hover){[data-flow] .act:hover:not(.on) :is(.route:not(.red),.head) {stroke:#65686e}}
+[data-flow] .on .route.red {stroke-dashoffset:0}
+[data-flow] .on .head {stroke:var(--accent)}
+[data-flow] .on :is(text,.pin) {fill:var(--accent)}
+html:not([data-motion-mode="full"]) [data-flow] * {transition:none}

@@ -1,0 +1,42 @@
+.quote-reading[data-count] figure {
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  grid-template-rows:auto 1fr minmax(68px,auto);
+  column-gap:24px;
+}
+.quote-reading .quotation-mark {color:var(--accent)}
+.quote-reading .quote-open {grid-area:1 / 1 / 2 / -1;justify-self:start}
+.quote-reading blockquote {grid-area:2 / 1 / 3 / -1;align-self:start}
+.quote-reading[data-count="2"] blockquote {text-align:center}
+.quote-reading[data-count] figcaption {
+  grid-area:3 / 1;
+  align-self:end;
+  min-width:0;
+  margin:0;
+  padding-top:20px;
+}
+.quote-reading[data-count] .quote-close {
+  grid-area:3 / 2;
+  justify-self:end;
+  align-self:end;
+  height:48px;
+  line-height:.72;
+  margin-left:0;
+  white-space:nowrap;
+}
+.quote-pair [data-composition="quotes"] .quote-reading[data-count="2"] figure {
+  grid-template-rows:auto 1fr minmax(85px,auto);
+}
+.quote-reading[data-count="2"] figcaption {
+  grid-area:3 / 1 / 4 / -1;
+  justify-self:center;
+  justify-content:center;
+  max-width:calc(100% - 176px);
+  text-align:center;
+}
+.quote-pair [data-composition="quotes"] .quote-reading[data-count="2"] figcaption {padding-top:28px}
+.quote-pair [data-composition="quotes"] .quote-reading[data-count="2"] .quote-close {
+  height:57px;
+  line-height:.72;
+  margin:0 -6px 0 0;
+}

@@ -1,0 +1,50 @@
+# 纸白版式视觉索引
+
+样图使用语义示例，页内文字说明标题、正文和各处素材应填什么。按[场景选版](selection.md)确定页面用途，参考[样页填充指南](样页填充指南.md)选择具体构图。用[版式与动效](layouts.md)核对进出场，用 `--inspect <版式标识>` 查看清单示例。
+
+- [总标题封面](visuals/semantic-title-card.jpg) · `semantic-title-card` · 封面标题、关键词与重点
+- [横签目录](visuals/chapter-tabs.jpg) · `chapter-tabs` · 目录
+- [编号章节过渡](visuals/chapter-break.jpg) · `chapter-break` · 章节过渡
+- [重点文字海报](visuals/focus-poster.jpg) · `chapter-break` · 关键词与重点、总结与收尾
+- [横图配定义](visuals/media-panel.jpg) · `media-panel` · 概念与说明、图片与图文展示
+- [竖图配编号要点](visuals/media-notes.jpg) · `media-panel` · 概念与说明、图片与图文展示、要点汇总
+- [界面讲解](visuals/demo-explanation.jpg) · `media-panel` · 概念与说明、图片与图文展示
+- [竖线分隔的横排要点](visuals/point-summary.jpg) · `point-summary` · 要点汇总、总结与收尾
+- [技能总览](visuals/singer-skills.jpg) · `point-summary` · 要点汇总
+- [技能拆解](visuals/singing-focus.jpg) · `point-summary` · 要点汇总、概念与说明
+- [四格相纸](visuals/scene-gallery.jpg) · `media-panel` · 图片与图文展示、视频展示
+- [手稿相纸](visuals/manuscript-gallery.jpg) · `media-panel` · 图片与图文展示
+- [单图配手稿原文](visuals/manuscript-quote.jpg) · `media-panel` · 图片与图文展示、关键词与重点
+- [三部手机](visuals/screen-gallery.jpg) · `screen-gallery` · 视频展示、图片与图文展示
+- [横屏三片选映](visuals/video-playlist.jpg) · `video-playlist` · 视频展示
+- [暖金表头常规表格](visuals/data-table.jpg) · `data-table` · 数据与表格、对比展示
+- [暖金表头重点列表格](visuals/data-table-focus.jpg) · `data-table` · 数据与表格、对比展示
+- [柱图](visuals/data-chart.jpg) · `data-chart` · 数据与表格、对比展示
+- [折线图](visuals/line-chart.jpg) · `data-chart` · 数据与表格
+- [比例读数](visuals/ratio-indicators.jpg) · `ratio-indicators` · 数据与表格
+- [等权双图](visuals/paired-images.jpg) · `media-panel` · 对比展示、图片与图文展示
+- [参考到成品](visuals/reference-result.jpg) · `media-panel` · 对比展示
+- [并列引语对读](visuals/quote-pair.jpg) · `media-panel` · 对比展示
+- [卡片里程碑](visuals/project-milestones.jpg) · `project-milestones` · 结构与流程、总结与收尾
+- [层级关系图](visuals/relationship-diagram.jpg) · `relationship-diagram` · 结构与流程
+- [分支关系图](visuals/branch.jpg) · `relationship-diagram` · 结构与流程
+- [反馈闭环图](visuals/feedback-loop.jpg) · `relationship-diagram` · 结构与流程
+- [项目成果](visuals/featured-project.jpg) · `media-panel` · 总结与收尾、数据与表格
+- [作品墙](visuals/works-wall.jpg) · `media-panel` · 图片与图文展示、总结与收尾
+- [横排要点与页尾行动](visuals/closing.jpg) · `point-summary` · 总结与收尾、要点汇总
+- [原件细读](visuals/close-read.jpg) · `close-read` · 图片与图文展示、概念与说明
+- [同图对照](visuals/image-compare.jpg) · `image-compare` · 对比展示、图片与图文展示
+- [声音对听](visuals/audio-compare.jpg) · `audio-compare` · 对比展示、概念与说明
+- [横屏单片讲解](visuals/single-video.jpg) · `video-playlist` · 视频展示
+- [竖屏单片讲解](visuals/portrait-video.jpg) · `video-playlist` · 视频展示
+- [竖屏多片选映](visuals/portrait-playlist.jpg) · `video-playlist` · 视频展示
+- [双横屏对照](visuals/mixed-video.jpg) · `video-playlist` · 视频展示
+- [居中小标题](visuals/centered-title.jpg) · `chapter-break` · 章节过渡
+- [纵向清单](visuals/deliverable-list.jpg) · `deliverable-list` · 要点汇总
+- [四格相纸图视频混排](visuals/mixed-gallery.jpg) · `media-panel` · 图片与图文展示、视频展示
+- [宽表续页](visuals/continued-table.jpg) · `data-table` · 数据与表格
+- [编号步骤](visuals/numbered-steps.jpg) · `project-milestones` · 结构与流程
+- [前后对照](visuals/paired-dots.jpg) · `data-chart` · 数据与表格、对比展示
+- [百格占比](visuals/waffle.jpg) · `data-chart` · 数据与表格
+- [分组走势](visuals/small-multiples.jpg) · `data-chart` · 数据与表格、对比展示
+- [构成对比](visuals/stacked-share.jpg) · `data-chart` · 数据与表格、对比展示

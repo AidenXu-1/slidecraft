@@ -1,0 +1,43 @@
+.relationship-page {
+  align-items: center;
+  justify-content: center;
+  gap: 30px;
+  --relationship-width: 1480px;
+  --relationship-height: 610px;
+}
+.relationship-page .adaptive-head { width: 100%; text-align: center; }
+.relationship-page .adaptive-head h1 { font-size: 70px; text-wrap: balance; }
+.relationship-page .adaptive-head p { font-size: 30px; }
+.relationship-board { position: relative; flex: none; width: var(--relationship-width); height: var(--relationship-height); }
+.relationship-wires { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; pointer-events: none; }
+.relationship-wires path {
+  stroke: #858993;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.relationship-node {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: translate(-50%, -50%);
+  gap: 5px;
+  width: 270px;
+  height: 142px;
+  padding: 10px 16px;
+  border: 1px solid #d7d9de;
+  border-radius: 15px;
+  background: linear-gradient(155deg, #fff, #f5f5f7);
+  text-align: center;
+}
+.relationship-node h2, .relationship-node p {
+  width: 100%;
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+.relationship-node h2 { font: 750 33px/1.18 var(--body); }
+.relationship-node p { color: var(--secondary); font: 450 23px/1.3 var(--body); }

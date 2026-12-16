@@ -1,0 +1,46 @@
+.chapter-break .chapter-lockup.focus-poster {
+  width: min(1584px, 86%);
+  display: grid;
+  grid-template-columns: minmax(0, 854px) minmax(0, 650px);
+  column-gap: 80px;
+  align-items: center;
+  text-align: left;
+}
+
+.focus-poster-copy {
+  min-width: 0;
+  padding-inline-start: 46px;
+}
+
+.chapter-break .focus-poster h1 {
+  font-size: var(--focus-size);
+  line-height: 1.08;
+  white-space: normal;
+}
+
+.focus-poster h1 span {display: block;}
+.focus-poster h1 span + span {
+  margin-block-start: .10em;
+  padding-inline-start: 124px;
+  color: var(--accent);
+}
+
+.chapter-break .focus-poster .chapter-teaser {
+  margin-block-start: 55px;
+  font-size: 34px;
+  line-height: 1.55;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.focus-poster .chapter-teaser::before {
+  content: '';
+  display: block;
+  width: 58px;
+  height: 2px;
+  margin-block-end: 17px;
+  background: #aa8652;
+}
+
+.focus-poster-art {height: 768px; min-width: 0; margin: 0;}
+.focus-poster-art img {display: block; width: 100%; height: 100%; object-fit: contain;}

@@ -1,0 +1,51 @@
+.interactive-canvas {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+}
+.interactive-canvas .adaptive-head {
+  position: absolute;
+  z-index: 1;
+  inset: 5.2cqw 7.08cqw auto;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  min-width: 0;
+  pointer-events: none;
+}
+.interactive-canvas .adaptive-head h1 {
+  margin: 0;
+  font: 820 4.69cqw/1.16 var(--title);
+  letter-spacing: -.025em;
+  white-space: nowrap;
+  text-align: center;
+}
+.interactive-canvas .adaptive-head h1[data-length] {font-size: 3.9cqw}
+.interactive-canvas[data-kind="前后对照"] .adaptive-head {justify-content: start}
+.interactive-canvas .title-writer-note {
+  position: relative;
+  top: 1.92cqw;
+  margin-left: .3cqw;
+  color: var(--accent);
+  font: 400 3.8cqw/1 var(--script);
+  white-space: nowrap;
+}
+.interactive-canvas[data-kind="百格占比"] .adaptive-head {
+  inset: auto auto 69.6% 8.55%;
+  width: 43%;
+  justify-content: start;
+}
+.interactive-canvas[data-kind="百格占比"] h1 {font-size: 4.38cqw}
+.chart-interactive {position: absolute; inset: 0; pointer-events: none}
+.chart-interactive svg {width: 100%; height: 100%; display: block; user-select: none}
+.chart-interactive text {font-family: var(--body); font-variant-numeric: tabular-nums}
+.chart-interactive .readout {font-family: "Times New Roman", Georgia, serif; letter-spacing: -.042em}
+.chart-interactive [role=button], .chart-interactive [role=slider] {cursor: pointer; pointer-events: all}
+.chart-interactive [role=slider] {touch-action: pan-y; cursor: crosshair}
+.chart-interactive [tabindex]:focus {outline: none}
+.chart-interactive [tabindex]:focus-visible {outline: 2px dashed var(--accent); outline-offset: 5px}
+.chart-interactive [role=button]:hover .label {fill: var(--accent)}
+.chart-interactive :is(rect,text,circle,line) {transition: fill .24s ease, stroke .24s ease, opacity .2s ease}
+.chart-interactive .tracker {transition: transform 165ms cubic-bezier(.22,.68,.23,1)}
+:root:is([data-motion-mode=off],[data-motion-mode=reduced]) .chart-interactive * {transition: none}
+@media (prefers-reduced-motion: reduce) {.chart-interactive * {transition: none}}

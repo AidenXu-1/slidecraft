@@ -1,0 +1,272 @@
+/* Paper programme. The poster and the player use the same frame ratio. */
+.film-layout {
+  position: absolute;
+  inset: 78px 128px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 56px;
+}
+.film-heading {text-align: center}
+.film-heading h1 {
+  font: 800 90px/1.15 var(--title);
+  letter-spacing: -.025em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+  white-space: pre-line;
+}
+.film-heading h1[data-compact-title] {font-size: 72px}
+.film-heading .title-writer-note {
+  display: block;
+  position: static;
+  margin-top: 12px;
+  color: var(--accent);
+  font: 400 64px/1.06 var(--script);
+  white-space: nowrap;
+}
+.film-row {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 68px;
+}
+.film-row[data-count="3"] {gap: 42px}
+.video-playlist [hidden] {display:none}
+.film-choice {
+  border: 0;
+  background: none;
+  padding: 0;
+  text-align: left;
+  width: max(320px, calc(var(--height) * var(--ratio)));
+  flex: none;
+}
+.film-still {
+  position: relative;
+  display: grid;
+  place-items: center;
+  margin-inline: auto;
+  height: var(--fit-height,var(--height));
+  aspect-ratio: var(--ratio);
+  overflow: hidden;
+  border-radius: 6px;
+  background: #eeeae5;
+  box-shadow: 0 8px 23px #39281612;
+}
+.film-still img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transition: transform 400ms cubic-bezier(.22,.72,.2,1);
+}
+.film-play {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 86px;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #fff;
+  border: 2px solid #fffc;
+  background: #21180f36;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 2px 12px #0001;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+.film-play::before {
+  content: "";
+  width: 28%;
+  height: 34%;
+  background: currentColor;
+  transform: translateX(9%);
+  clip-path: polygon(0 0,100% 50%,0 100%);
+}
+.film-choice:is(:hover,:focus-visible) .film-play {
+  background: #fffc;
+  color: var(--ink);
+}
+.film-choice:not([data-portrait]):is(:hover,:focus-visible) img {transform: scale(1.025)}
+.film-choice:focus-visible, .film-pager button:focus-visible {outline: 3px solid var(--accent); outline-offset: 10px}
+.film-caption {
+  display: grid;
+  margin-top: 27px;
+  grid-template-columns: minmax(0,1fr) auto;
+  align-items: baseline;
+  gap: 9px 20px;
+  overflow-wrap: anywhere;
+}
+.film-caption strong {
+  font: 720 43px/1.35 var(--title);
+  transition: color 160ms ease;
+}
+.film-choice[aria-current="true"] strong {color: var(--accent)}
+.film-caption time {
+  grid-area: 1 / 2;
+  font: 450 28px/1.3 var(--ui);
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+}
+.film-note {
+  grid-column: 1/-1;
+  color: var(--secondary);
+  font: 400 33px/1.5 var(--ui);
+  text-wrap: pretty;
+}
+.film-row[data-count="3"] .film-play {width: 76px}
+.film-row[data-count="3"] strong {font-size: 38px}
+.film-row[data-count="3"] .film-note {font-size: 31px}
+.film-pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  margin-top: 25px;
+  font: 500 25px/1 var(--ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--secondary);
+}
+.film-pager button, .film-screen button {
+  display: grid;
+  place-items: center;
+  border: 0;
+  width: 66px;
+  height: 66px;
+  padding: 0 0 6px;
+  border-radius: 50%;
+  background: transparent;
+  font: 400 52px/1 Arial, sans-serif;
+}
+.film-pager button:enabled:hover {background: #201b1010}
+.film-layout:has(.film-pager) {gap: 36px}
+.film-layout[data-playlist-design="collection"]:has([data-portrait]) {gap: 70px}
+.film-row[data-count="2"]:has([data-portrait] + [data-portrait]) {gap: 118px}
+.film-layout[data-playlist-design="collection"]:has([data-portrait]) .film-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  column-gap: 26px;
+}
+.film-layout[data-playlist-design="collection"]:has([data-portrait]) .title-writer-note {margin-top: 0}
+.film-row:has([data-portrait]) .film-caption {margin-top: 39px}
+.film-row:has([data-portrait]) .film-caption strong {font-size: 37px}
+.film-row:has([data-portrait]) .film-note {font-size: 30px}
+.film-choice[data-portrait] .film-play {width: 70px}
+
+/* Keep the bezel outside the original picture on both the poster and the player. */
+.film-device {
+  position: relative;
+  display: block;
+  height: var(--fit-height,var(--height));
+  aspect-ratio: var(--ratio);
+  margin-inline: auto;
+}
+.film-device::before, .course-media[data-portrait] .course-player::before {
+  content: "";
+  position: absolute;
+  inset: -19px -10px -16px;
+  pointer-events: none;
+  border: 2px solid #525357;
+  border-radius: 39px;
+  background: linear-gradient(120deg,#494a4e,#25262a 24%,#141518 78%,#444549);
+  box-shadow: inset 0 0 0 2px #77797c, 0 16px 30px -17px #23242880;
+}
+.film-device::after, .course-media[data-portrait] .course-player::after {
+  content: "";
+  position: absolute;
+  inset: -11px 0 auto;
+  width: 54px;
+  height: 4px;
+  margin: auto;
+  border-radius: 4px;
+  pointer-events: none;
+  background: #0c0c0d;
+}
+.film-device .film-still, .course-media[data-portrait] :is(video:not(:fullscreen),.course-video-fallback img) {
+  border-radius: 25px;
+}
+.film-choice[data-portrait]:focus-visible {outline-offset: 23px}
+.course-media[data-portrait] {gap: 40px}
+
+/* The viewing layer belongs to this slide, so the deck can still change page. */
+.film-screen {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  background: #171614;
+  color: #fff;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 195ms ease, visibility 0s 195ms;
+}
+.film-screen.is-open {
+  visibility: visible;
+  opacity: 1;
+  transition-delay: 0s;
+}
+.film-screen button {
+  position: absolute;
+  color: #fffd;
+  background: #ffffff0c;
+}
+.film-screen button:hover {color: white; background: #ffffff24}
+.film-screen button:focus-visible {outline: 3px solid white; outline-offset: 5px}
+.film-screen .film-close {
+  right: 36px;
+  top: 36px;
+  font-size: 46px;
+  padding-bottom: 3px;
+}
+.film-back {left: 36px}
+.film-next {right: 36px}
+.course-media {
+  margin: 0;
+  grid-area: 1 / 1;
+  width: 1640px;
+  display: grid;
+  justify-items: center;
+  gap: 22px;
+}
+.film-outgoing {pointer-events: none}
+.course-player {
+  position: relative;
+  width: min(1640px, calc(886px * var(--media-ratio, 1.77778)));
+  aspect-ratio: var(--media-ratio, 1.77778);
+  background: #111;
+}
+.course-player video, .course-video-fallback, .course-video-fallback img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.course-video-fallback span {
+  position: absolute;
+  left: 20px;
+  bottom: 20px;
+  padding: 4px 18px;
+  background: #161616da;
+  font-size: 28px;
+}
+.course-media-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  column-gap: 28px;
+  flex-wrap: wrap;
+  font-size: 29px;
+  color: #e1ded9;
+  line-height: 1.45;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.course-media-meta strong {color:white; font-size: 34px}
+.course-media-meta a {color: inherit}
+.course-player video:focus-visible {outline: 3px solid #fff; outline-offset: -7px}
+:root[data-motion-mode="off"] .video-playlist * {transition: none}
+:root:is([data-motion-mode="reduced"],[data-motion-mode="off"]) .film-choice img {transform: none}
+@media print {.film-screen {display:none}}
