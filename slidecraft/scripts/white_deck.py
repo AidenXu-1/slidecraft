@@ -719,7 +719,7 @@ def render(brief_path, source_brief=None):
     has_loop_goal = any(row.get('关系') == '闭环' and row.get('目标') for row in requests)
     has_point_footer = any(row['版式'] == 'point-summary' and row.get('页尾') for row in requests)
     fonts = [('NotoSansSC-VariableFont_wght.ttf', True),
-             ('WindSong-Regular.ttf', 'art' in roles or handwritten_titles or interactive_script or has_script_subtitle or media_script_notes or 'english-signoff' in used_layouts),
+             ('Cherolina.otf', 'art' in roles or handwritten_titles or interactive_script or has_script_subtitle or media_script_notes or 'english-signoff' in used_layouts),
              ('HouZunSongTi.ttf', 'display' in roles or media_display_titles or has_point_footer or has_loop_goal or 'chapter-break' in used_layouts)]
     for font, needed in fonts:
         asset = f'assets/fonts/{font}'
@@ -727,8 +727,8 @@ def render(brief_path, source_brief=None):
             files[asset] = SKILL_ROOT / asset
         else:
             html = re.sub(r'@font-face\{[^{}]*' + re.escape(asset) + r'[^{}]*\}', '', html)
-    if 'assets/fonts/WindSong-Regular.ttf' in files:
-        files['assets/fonts/OFL-WindSong.txt'] = SKILL_ROOT / 'assets/fonts/OFL-WindSong.txt'
+    if 'assets/fonts/Cherolina.otf' in files:
+        files['assets/fonts/NOTICE-Cherolina.txt'] = SKILL_ROOT / 'assets/fonts/NOTICE-Cherolina.txt'
     license_file = 'assets/fonts/OFL-NotoSansSC.txt'
     files[license_file] = SKILL_ROOT / license_file
     if 'assets/fonts/HouZunSongTi.ttf' in files:

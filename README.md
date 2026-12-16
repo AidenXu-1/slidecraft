@@ -26,7 +26,7 @@
 
 ## 开始使用
 
-1. 从 [发布页](https://github.com/AidenXu-1/slidecraft/releases/latest) 下载 `slidecraft-v2.0.0.zip`。解压后，将完整的 `slidecraft` 文件夹放到支持 Agent Skills 的工具所读取的 Skill 目录。Codex 可放在项目中的 `.agents/skills/`，或用户目录的 `~/.agents/skills/`。
+1. 从 [发布页](https://github.com/AidenXu-1/slidecraft/releases/latest) 下载 `slidecraft-v2.0.1.zip`。解压后，将完整的 `slidecraft` 文件夹放到支持 Agent Skills 的工具所读取的 Skill 目录。Codex 可放在项目中的 `.agents/skills/`，或用户目录的 `~/.agents/skills/`。
 2. 新开一个任务，附上讲稿及素材，告诉 AI 观众是谁、准备讲多久、哪些原话或数据必须保留。例如：
 
    > 用 $slidecraft 把附件整理成 8 页中文演示，给第一次接触这门课的人看。保留引语和出处，先给我看页序，再生成可以离线放映的成品。
@@ -51,6 +51,6 @@ python3 -B scripts/build_deck.py --check ../slidecraft-demo
 
 ## 沿革与许可
 
-SlideCraft v2.0.0 接续 HTML Deck Studio，项目于 **2026 年 9 月 16 日**首次发布。需要继续维护旧三套风格或使用旧脚本，可从 [v1.0.0](https://github.com/AidenXu-1/slidecraft/releases/tag/v1.0.0) 取原安装包。使用新版时请在对话中调用 `$slidecraft`。
+SlideCraft 接续 HTML Deck Studio，项目于 **2026 年 9 月 16 日**首次发布。需要继续维护旧三套风格或使用旧脚本，可从 [v1.0.0](https://github.com/AidenXu-1/slidecraft/releases/tag/v1.0.0) 取原安装包。使用新版时请在对话中调用 `$slidecraft`。
 
-源代码采用 [MIT 许可](LICENSE)。随包字体采用 SIL Open Font License 1.1，许可文本随字体保存。[字体与样页素材说明](docs/credits.md) · [提交反馈](https://github.com/AidenXu-1/slidecraft/issues)
+源代码采用 [MIT 许可](LICENSE)。默认红色英文题签采用 Cherolina，随附字体限非商业使用。其他随包字体采用 SIL Open Font License 1.1。[字体与样页素材说明](docs/credits.md) · [提交反馈](https://github.com/AidenXu-1/slidecraft/issues)

@@ -21,7 +21,7 @@ LAYOUT_RULES = {
     'chapter-break': '大章号从上半段开始渐隐，章名盖在章号下部。编号章节可选宽字距猴尊宋体，章号的数字也稍微拉开。可用金黄强调一词，英文副题用手写体居中。',
     'video-playlist': '横屏 16:9 单片放大、双片对照或三片并排。竖屏 9:16 默认加细边手机框。封面和放映保留原片比例，返回时保留所选片段。',
     'manuscript-quote': '标题居中在左侧手稿正上方。右侧仿宋引文与手稿纸卡对中，出处紧贴手稿。',
-    'english-signoff': '沿用原稿的双行落款。上行是 156 px 暗红 WindSong，下行是 44 px 黑体，中文行高 1.2 倍，两行间距 38 px，整体居中。',
+    'english-signoff': '沿用原稿的双行落款。上行是 156 px 暗红 Cherolina，下行是 44 px 黑体，中文行高 1.2 倍，两行间距 38 px，整体居中。',
     **structure_pages.LAYOUT_RULES,
 }
 MOTION_LABELS = {

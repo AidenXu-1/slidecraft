@@ -534,14 +534,14 @@ async function checkArtFonts(page, cdp) {
   if (expected.words.some(Boolean)) {
     const {nodeIds} = await cdp.send('DOM.querySelectorAll', {nodeId, selector:handwritten});
     for (const [index, word] of expected.words.entries()) {
-      if (word) await verify(nodeIds[index], word, /WindSong/i);
+      if (word) await verify(nodeIds[index], word, /Cherolina/i);
     }
   }
   if (expected.tail) {
     const heading = await cdp.send('DOM.querySelector', {nodeId, selector:'h1[data-handwritten-title]'});
     const {node} = await cdp.send('DOM.describeNode', heading);
     const tail = node.pseudoElements?.find(el => el.pseudoType === 'after');
-    await verify(tail?.nodeId, expected.tail, /WindSong/i);
+    await verify(tail?.nodeId, expected.tail, /Cherolina/i);
   }
   if (expected.footer) {
     const footer = await cdp.send('DOM.querySelector', {nodeId, selector:'.point-summary-foot'});

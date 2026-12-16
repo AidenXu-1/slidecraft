@@ -1,0 +1,9 @@
+Cherolina · Almarkhatype Studio © 2019
+
+本安装包随附的 Cherolina 供非商业使用。请在生成和分享非商业演示时保留本说明。
+字体权利归 Almarkhatype Studio。商业使用、单独分发或其他用途请向权利人取得相应授权。
+SlideCraft 的 MIT 代码许可不适用于此字体。
+
+Cherolina is included for non-commercial use. Keep this notice with non-commercial presentations.
+For commercial use or separate redistribution, obtain the applicable permission from the font rights holder.
+The MIT license for SlideCraft source code does not apply to Cherolina.
